@@ -42,7 +42,7 @@ function Row({ label, amountCents }: { label: string; amountCents: number }) {
 function Settlement({ lease, moveOut }: { lease: LeaseDetail; moveOut: MoveOutInput }) {
   const { balanceCents, deductionCents, rentCents } = settle(lease, moveOut);
   return (
-    <div aria-live="polite" className="grid gap-3 rounded-md bg-primary-soft p-3 text-sm">
+    <div aria-live="polite" className="grid gap-2.5 rounded-md bg-primary-soft px-3 py-2.5">
       <dl className="grid gap-1">
         <Row
           label={rentCents < 0 ? 'Rent paid ahead' : 'Unpaid rent and charges'}
@@ -52,7 +52,7 @@ function Settlement({ lease, moveOut }: { lease: LeaseDetail; moveOut: MoveOutIn
         <Row label="Deposit held" amountCents={lease.depositCents} />
         <Row label="Deposit returned" amountCents={moveOut.depositReturnedCents} />
       </dl>
-      <p className="font-medium">
+      <p className="border-t border-sage-muted pt-2.5 font-medium">
         {balanceCents === 0 && 'Everything is settled.'}
         {balanceCents > 0 && `The tenants still owe ${formatMoney(balanceCents)}.`}
         {balanceCents < 0 &&
@@ -71,6 +71,7 @@ export function MoveOutForm({ lease, onSaved }: { lease: LeaseDetail; onSaved: (
   const { form, onSubmit } = useApiForm({
     schema: moveOutInputSchema,
     defaultValues,
+    saved: lease.moveOut ? 'Move-out updated' : 'Move-out recorded',
     save: async (input) => {
       await saveMoveOut.mutateAsync(input);
       onSaved();
@@ -95,8 +96,8 @@ export function MoveOutForm({ lease, onSaved }: { lease: LeaseDetail; onSaved: (
         hint="Leave blank to stop rent on the move-out date. A partial month is charged by the day."
       />
       <fieldset className="grid gap-3">
-        <legend className="mb-2 text-sm font-medium">Deductions</legend>
-        <p className="text-sm text-muted-foreground">
+        <legend className="type-meta mb-1 font-medium">Deductions</legend>
+        <p className="type-meta text-muted-foreground">
           Costs such as cleaning or repairs. Unpaid rent is already counted.
         </p>
         {deductions.fields.map((field, index) => (
@@ -107,7 +108,7 @@ export function MoveOutForm({ lease, onSaved }: { lease: LeaseDetail; onSaved: (
               type="button"
               variant="ghost"
               size="icon"
-              className="mt-5.5"
+              className="mt-6 md:mt-6.5"
               aria-label={`Remove deduction ${index + 1}`}
               onClick={() => deductions.remove(index)}
             >

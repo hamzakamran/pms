@@ -8,15 +8,18 @@ export function MorePage() {
   return (
     <>
       <PageHeader title="More" />
-      <ul className="divide-y rounded-lg border bg-card">
+      <ul className="surface divide-y">
         {navItems
           .filter((item) => !item.primary)
           .map(({ to, label, icon: Icon }) => (
             <li key={to}>
-              <Link to={to} className="flex h-14 items-center gap-3 px-4 font-medium">
+              <Link
+                to={to}
+                className="focus-ring flex h-14 items-center gap-3 px-4 font-medium focus-visible:-outline-offset-2"
+              >
                 <Icon className="size-5 text-muted-foreground" aria-hidden />
                 {label}
-                <ChevronRight className="ml-auto size-5 text-muted-foreground" aria-hidden />
+                <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden />
               </Link>
             </li>
           ))}

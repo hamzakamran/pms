@@ -11,24 +11,24 @@ function describeTime(daysLeft: number): { tone: Tone; text: string } {
 
 export function DeadlineList({ deadlines }: { deadlines: Deadline[] }) {
   return (
-    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+    <ul className="surface divide-y">
       {deadlines.map((deadline) => {
         const { tone, text } = describeTime(deadline.daysLeft);
         return (
           <li key={`${deadline.kind}-${deadline.recordId}`}>
             <Link
               to={deadline.path}
-              className="flex items-center justify-between gap-4 p-4 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="focus-ring flex items-start justify-between gap-3 px-4 py-2.5 transition-colors duration-120 hover:bg-background focus-visible:-outline-offset-2"
             >
               <span className="min-w-0">
-                <span className="block font-medium">
-                  {describeDeadline(deadline)} {formatDate(deadline.date)}
-                </span>
-                <span className="block text-sm text-muted-foreground">
-                  {deadline.name}: {deadline.detail}
-                </span>
+                <span className="block font-medium">{describeDeadline(deadline)}</span>
+                <span className="type-meta block text-muted-foreground">{deadline.name}</span>
+                <span className="type-meta block text-muted-foreground">{deadline.detail}</span>
               </span>
-              <StatusBadge tone={tone}>{text}</StatusBadge>
+              <span className="grid shrink-0 justify-items-end gap-0.5">
+                <StatusBadge tone={tone}>{text}</StatusBadge>
+                <span className="type-meta text-muted-foreground">{formatDate(deadline.date)}</span>
+              </span>
             </Link>
           </li>
         );

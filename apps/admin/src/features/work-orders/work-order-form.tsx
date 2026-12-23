@@ -110,6 +110,7 @@ export function NewWorkOrderForm({ propertyId, onSaved }: NewWorkOrderFormProps)
       reportedOn: todayIn(),
       completedOn: todayIn(),
     },
+    saved: 'Work order added',
     save: async (input) => onSaved(await createWorkOrder.mutateAsync(input)),
   });
   const chosenId = useWatch({ control: form.control, name: 'propertyId' });
@@ -153,6 +154,7 @@ export function EditWorkOrderForm({ order, complete = false, onSaved }: EditWork
       status: complete ? 'completed' : order.status,
       completedOn: order.completedOn ?? todayIn(),
     },
+    saved: complete ? 'Work order completed' : 'Work order updated',
     save: async (details) => {
       await updateWorkOrder.mutateAsync(details);
       onSaved();

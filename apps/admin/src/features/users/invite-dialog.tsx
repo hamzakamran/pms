@@ -10,6 +10,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
   const { form, onSubmit } = useApiForm({
     schema: inviteUserSchema,
     defaultValues: { role: 'manager' },
+    saved: 'Person added',
     save: async (input) => {
       await invite.mutateAsync(input);
       onDone();

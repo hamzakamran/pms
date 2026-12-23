@@ -1,21 +1,28 @@
 import { cn } from 'cn';
 
+/**
+ * Only statuses that need someone's attention get a filled chip. Everything else is a dot and plain
+ * text, so problems stand out in a long table.
+ */
 const TONES = {
-  neutral: 'bg-muted text-foreground',
-  good: 'bg-primary-soft text-primary',
-  warning: 'bg-warning-soft text-warning',
-  bad: 'bg-destructive-soft text-destructive',
-};
+  neutral: { dot: 'border border-sage bg-transparent' },
+  good: { dot: 'bg-success' },
+  info: { dot: 'bg-info' },
+  warning: { chip: 'bg-warning-soft text-warning', dot: 'bg-warning' },
+  bad: { chip: 'bg-destructive-soft text-destructive', dot: 'bg-destructive' },
+} satisfies Record<string, { chip?: string; dot: string }>;
 export type Tone = keyof typeof TONES;
 
 export function StatusBadge({ tone, children }: { tone: Tone; children: string }) {
+  const { dot, chip }: { dot: string; chip?: string } = TONES[tone];
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-self-start rounded-sm px-2 py-0.5 text-sm font-medium whitespace-nowrap',
-        TONES[tone],
+        'type-caption inline-flex h-5.5 items-center gap-1.5 justify-self-start font-medium whitespace-nowrap',
+        chip && ['rounded-sm px-1.5', chip],
       )}
     >
+      <span className={cn('size-1.5 shrink-0 rounded-full', dot)} aria-hidden />
       {children}
     </span>
   );

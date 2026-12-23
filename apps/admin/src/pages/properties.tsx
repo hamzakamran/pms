@@ -2,10 +2,11 @@ import type { Property } from '@pms/shared';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArchivedList } from '@/components/archived-list';
+import { EmptyState } from '@/components/empty-state';
 import { FormDialog } from '@/components/form-dialog';
 import { QueryStatus } from '@/components/query-status';
+import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { CanEdit } from '@/features/auth/can-edit';
 import { useOwners } from '@/features/owners/use-owners';
 import { NewPropertyForm } from '@/features/properties/property-form';
@@ -13,21 +14,10 @@ import { PropertyList } from '@/features/properties/property-list';
 import { useProperties } from '@/features/properties/use-properties';
 import { PageHeader } from '@/layout/page-header';
 import { formatCity, formatStreet } from '@/lib/format';
+import { matchesSearch } from '@/lib/search';
 
-function matches(property: Property, search: string) {
-  const text = [
-    formatStreet(property.address),
-    formatCity(property.address),
-    property.nickname,
-    property.ownerName,
-  ]
-    .join(' ')
-    .toLowerCase();
-  return search
-    .toLowerCase()
-    .split(/\s+/)
-    .every((word) => text.includes(word));
-}
+const matches = ({ address, nickname, ownerName }: Property, search: string) =>
+  matchesSearch(search, [formatStreet(address), formatCity(address), nickname, ownerName]);
 
 export function PropertiesPage() {
   const navigate = useNavigate();
@@ -44,6 +34,7 @@ export function PropertiesPage() {
     <>
       <PageHeader
         title="Properties"
+        subtitle="Occupancy and rent across the portfolio"
         action={
           hasOwner && (
             <CanEdit>
@@ -59,34 +50,38 @@ export function PropertiesPage() {
       <QueryStatus query={query} loading="Loading properties…" />
       {active?.length === 0 &&
         (hasOwner === false ? (
-          <div className="grid justify-items-start gap-4">
-            <p className="text-muted-foreground">
-              Every property belongs to an owner, so add the LLC or person that owns it first.
-            </p>
-            <Button asChild>
-              <Link to="/owners">Go to owners</Link>
-            </Button>
-          </div>
+          <EmptyState
+            title="Add an owner first"
+            action={
+              <Button asChild>
+                <Link to="/owners">Go to owners</Link>
+              </Button>
+            }
+          >
+            Every property belongs to an owner, so start with the LLC or person that owns it.
+          </EmptyState>
         ) : (
-          <p className="text-muted-foreground">No properties yet.</p>
+          <EmptyState title="No properties yet">
+            Add one to start keeping its leases, rent and repairs.
+          </EmptyState>
         ))}
-      {active && active.length > 0 && (
-        <Input
-          type="search"
-          aria-label="Search properties"
-          placeholder="Search by address, nickname or owner"
-          className="mb-4 md:max-w-sm"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      )}
-      {found && found.length > 0 && <PropertyList properties={found} />}
-      {active && active.length > 0 && found?.length === 0 && (
-        <p className="text-muted-foreground">No properties match “{search}”.</p>
-      )}
-      <ArchivedList count={archived.length}>
-        <PropertyList properties={archived} />
-      </ArchivedList>
+      <div className="grid gap-4">
+        {active && active.length > 0 && (
+          <SearchField
+            label="Search properties"
+            placeholder="Search by address, nickname or owner"
+            value={search}
+            onChange={setSearch}
+          />
+        )}
+        {found && found.length > 0 && <PropertyList label="Properties" properties={found} />}
+        {active && active.length > 0 && found?.length === 0 && (
+          <EmptyState title={`No properties match “${search}”`} />
+        )}
+        <ArchivedList count={archived.length}>
+          <PropertyList label="Archived properties" properties={archived} />
+        </ArchivedList>
+      </div>
     </>
   );
 }

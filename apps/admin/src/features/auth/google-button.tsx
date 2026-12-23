@@ -65,7 +65,7 @@ export function GoogleButton({ clientId, onCredential }: Props) {
 
   if (failed) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive">
         Google sign-in didn't load. Check your connection or ad blocker, then reload the page.
       </p>
     );

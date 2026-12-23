@@ -36,7 +36,7 @@ function FirstRent({ terms }: { terms: Partial<TermsFormValues> }) {
   );
   if (!first) return null;
   return (
-    <p className="rounded-md bg-primary-soft p-3 text-sm">
+    <p className="rounded-md bg-primary-soft px-3 py-2.5 text-pretty">
       First rent: {formatMoney(first.amountCents)} due {formatDate(first.dueDate)}, covering{' '}
       {formatDate(first.from)} to {formatDate(first.to)}. After that, {formatMoney(rentCents)} is
       due on the {ordinal(dueDay)} of each month.
@@ -108,6 +108,7 @@ export function NewLeaseForm({ property, onSaved }: NewLeaseFormProps) {
       graceDays: 5,
       rentTrackedFrom: thisMonth(),
     },
+    saved: 'Lease added',
     save: async (input) => onSaved(await createLease.mutateAsync(cleanTerms(input))),
   });
   return (
@@ -132,6 +133,7 @@ export function EditLeaseForm({ lease, onSaved }: { lease: Lease; onSaved: () =>
   const { form, onSubmit } = useApiForm({
     schema: leaseTermsSchema,
     defaultValues: lease,
+    saved: 'Lease updated',
     save: async (terms) => {
       await updateLease.mutateAsync(cleanTerms(terms));
       onSaved();
@@ -164,6 +166,7 @@ export function RenewLeaseForm({ lease, onSaved }: RenewLeaseFormProps) {
   const { form, onSubmit } = useApiForm({
     schema: leaseTermsSchema,
     defaultValues: renewalTerms(lease),
+    saved: 'Lease renewed',
     save: async (terms) => onSaved(await renewLease.mutateAsync(cleanTerms(terms))),
   });
   return (

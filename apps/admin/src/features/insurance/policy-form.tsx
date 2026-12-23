@@ -32,6 +32,7 @@ export function PolicyForm({ propertyId, policy, renew = false, onSaved }: Props
     defaultValues: policy
       ? { ...policy, ...(renew && renewalDates(policy)) }
       : { type: 'landlord' as const },
+    saved: renew ? 'Policy renewed' : policy ? 'Policy updated' : 'Policy added',
     save: async (terms) => {
       await savePolicy.mutateAsync(terms);
       onSaved();

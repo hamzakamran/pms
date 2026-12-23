@@ -1,78 +1,170 @@
 import { ROLE_LABELS, ROLES, roleSchema, type User } from '@pms/shared';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { CellNote, type Column, DataTable } from '@/components/data-table';
 import { QueryStatus } from '@/components/query-status';
+import { StatusBadge, type Tone } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useCurrentUser } from '@/features/auth/use-auth';
 import { InviteDialog } from '@/features/users/invite-dialog';
 import { useUpdateUser, useUsers } from '@/features/users/use-users';
 import { PageHeader } from '@/layout/page-header';
+import { formatMoment } from '@/lib/format';
+import { showToast } from '@/lib/toast';
 
-const STATUS_TEXT: Record<User['status'], string> = {
-  active: 'Active',
-  invited: "Hasn't signed in yet",
-  disabled: 'Access removed',
+const STATUS: Record<User['status'], { tone: Tone; text: string }> = {
+  active: { tone: 'good', text: 'Active' },
+  invited: { tone: 'info', text: "Hasn't signed in yet" },
+  disabled: { tone: 'neutral', text: 'Access removed' },
 };
 
-function PersonRow({ person, isSelf }: { person: User; isSelf: boolean }) {
+function RoleSelect({ person }: { person: User }) {
   const update = useUpdateUser(person.id);
-  const disabled = person.status === 'disabled';
   return (
-    <li className="grid gap-3 p-4 md:grid-cols-[1fr_11rem_9rem] md:items-center md:gap-6">
-      <div className="min-w-0">
-        <p className="font-medium">{isSelf ? `${person.name} (you)` : person.name}</p>
-        <p className="truncate text-sm text-muted-foreground">{person.email}</p>
-        <p className="text-sm text-muted-foreground">{STATUS_TEXT[person.status]}</p>
-      </div>
-      {isSelf ? (
-        <p className="text-sm md:col-span-2">{ROLE_LABELS[person.role]}</p>
-      ) : (
-        <>
-          <NativeSelect
-            aria-label={`Access for ${person.name}`}
-            value={person.role}
-            disabled={disabled || update.isPending}
-            onChange={(event) => update.mutate({ role: roleSchema.parse(event.target.value) })}
-          >
-            {ROLES.map((role) => (
-              <option key={role} value={role}>
-                {ROLE_LABELS[role]}
-              </option>
-            ))}
-          </NativeSelect>
-          <Button
-            variant="outline"
-            aria-label={`${disabled ? 'Restore' : 'Remove'} access for ${person.name}`}
-            disabled={update.isPending}
-            onClick={() => update.mutate({ disabled: !disabled })}
-          >
-            {disabled ? 'Restore access' : 'Remove access'}
-          </Button>
-        </>
-      )}
-      {update.error && (
-        <p role="alert" className="text-sm text-destructive md:col-span-3">
-          {update.error.message}
-        </p>
-      )}
-    </li>
+    <NativeSelect
+      aria-label={`Access for ${person.name}`}
+      value={person.role}
+      disabled={person.status === 'disabled' || update.isPending}
+      onChange={(event) => {
+        const role = roleSchema.parse(event.target.value);
+        update.mutate(
+          { role },
+          {
+            onSuccess: () => showToast(`${person.name} now has ${ROLE_LABELS[role]} access`),
+            onError: (error) => showToast(error.message, { tone: 'error' }),
+          },
+        );
+      }}
+    >
+      {ROLES.map((role) => (
+        <option key={role} value={role}>
+          {ROLE_LABELS[role]}
+        </option>
+      ))}
+    </NativeSelect>
   );
 }
+
+function AccessButton({ person }: { person: User }) {
+  const update = useUpdateUser(person.id);
+  if (person.status === 'disabled') {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={`Restore access for ${person.name}`}
+        pending={update.isPending}
+        onClick={() =>
+          update.mutate(
+            { disabled: false },
+            {
+              onSuccess: () => showToast('Access restored'),
+              onError: (error) => showToast(error.message, { tone: 'error' }),
+            },
+          )
+        }
+      >
+        Restore access
+      </Button>
+    );
+  }
+  return (
+    <ConfirmDialog
+      title={`Remove access for ${person.name}?`}
+      description="They are signed out everywhere right away. You can restore their access later."
+      confirmLabel="Remove access"
+      onConfirm={async () => {
+        await update.mutateAsync({ disabled: true });
+        showToast('Access removed');
+      }}
+      trigger={
+        <Button variant="ghost" size="sm" aria-label={`Remove access for ${person.name}`}>
+          Remove access
+        </Button>
+      }
+    />
+  );
+}
+
+const columnsFor = (myId: string): Column<User>[] => [
+  {
+    key: 'name',
+    header: 'Name',
+    phone: 'title',
+    sort: ({ name }) => name,
+    cell: (person) => (
+      <>
+        <span className="font-medium">
+          {person.id === myId ? `${person.name} (you)` : person.name}
+        </span>
+        <CellNote className="truncate">{person.email}</CellNote>
+      </>
+    ),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    phone: 'meta',
+    width: 'md:w-44',
+    sort: ({ status }) => status,
+    cell: ({ status }) => (
+      <StatusBadge tone={STATUS[status].tone}>{STATUS[status].text}</StatusBadge>
+    ),
+  },
+  {
+    key: 'seen',
+    header: 'Last sign-in',
+    phone: 'hidden',
+    width: 'md:w-32',
+    needs: 'wide',
+    sort: ({ lastSignInAt }) => lastSignInAt ?? undefined,
+    cell: ({ lastSignInAt }) => (
+      <span className="text-muted-foreground">
+        {lastSignInAt ? formatMoment(lastSignInAt) : 'Never'}
+      </span>
+    ),
+  },
+  {
+    key: 'role',
+    header: 'Access',
+    phone: 'below',
+    width: 'md:w-40',
+    interactive: true,
+    cell: (person) =>
+      person.id === myId ? ROLE_LABELS[person.role] : <RoleSelect person={person} />,
+  },
+  {
+    key: 'action',
+    header: 'Remove or restore access',
+    hideHeader: true,
+    phone: 'action',
+    align: 'right',
+    width: 'md:w-40',
+    interactive: true,
+    cell: (person) => (person.id === myId ? null : <AccessButton person={person} />),
+  },
+];
 
 export function PeoplePage() {
   const me = useCurrentUser();
   const query = useUsers();
-  const people = query.data;
   return (
-    <div className="max-w-3xl">
-      <PageHeader title="People" action={<InviteDialog />} />
+    <>
+      <PageHeader
+        title="People"
+        subtitle="Who can sign in, and what they can do"
+        back={{ to: '/settings', label: 'Settings' }}
+        action={<InviteDialog />}
+      />
       <QueryStatus query={query} loading="Loading people…" />
-      {people && (
-        <ul className="divide-y rounded-lg border bg-card">
-          {people.map((person) => (
-            <PersonRow key={person.id} person={person} isSelf={person.id === me.id} />
-          ))}
-        </ul>
+      {query.data && (
+        <DataTable
+          label="People"
+          columns={columnsFor(me.id)}
+          rows={query.data}
+          rowKey={({ id }) => id}
+        />
       )}
-    </div>
+    </>
   );
 }

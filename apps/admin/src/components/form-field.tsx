@@ -17,7 +17,7 @@ export function FormField({ label, hint, error, children }: Props) {
   const hintId = `${id}-hint`;
   const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ');
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children({
         id,
@@ -25,12 +25,12 @@ export function FormField({ label, hint, error, children }: Props) {
         'aria-describedby': describedBy || undefined,
       })}
       {hint && (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="type-meta text-pretty text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} className="type-meta text-destructive">
           {error}
         </p>
       )}

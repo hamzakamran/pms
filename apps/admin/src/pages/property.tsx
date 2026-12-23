@@ -1,13 +1,15 @@
 import type { PropertyDetail } from '@pms/shared';
 import { cn } from 'cn';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router';
+import { ArchiveMenu } from '@/components/archive-button';
 import { FormDialog } from '@/components/form-dialog';
 import { QueryStatus } from '@/components/query-status';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { CanEdit } from '@/features/auth/can-edit';
 import { EditPropertyForm } from '@/features/properties/property-form';
-import { useProperty } from '@/features/properties/use-properties';
+import { propertyRefreshKeys, useProperty } from '@/features/properties/use-properties';
 import { PageHeader } from '@/layout/page-header';
 import { formatCity, formatStreet } from '@/lib/format';
 
@@ -24,6 +26,11 @@ const tabs = [
 /** The property shown by the page around the current tab. */
 export const useTabProperty = () => useOutletContext<PropertyDetail>();
 
+/** The main action of a tab, in the same place on each one. */
+export const TabToolbar = ({ children }: { children: ReactNode }) => (
+  <div className="mb-4 flex flex-wrap items-center justify-end gap-3">{children}</div>
+);
+
 /** The tabs scroll sideways on phones, so the current one is brought into view. */
 function Tabs() {
   const nav = useRef<HTMLElement>(null);
@@ -36,7 +43,7 @@ function Tabs() {
     <nav
       ref={nav}
       aria-label="Property"
-      className="mb-6 flex gap-4 overflow-x-auto border-b md:gap-6"
+      className="-mx-4 mb-5 flex gap-5 overflow-x-auto border-b px-4 [scrollbar-width:none] md:mx-0 md:mb-6 md:gap-6 md:px-0"
     >
       {tabs.map(({ to, label }) => (
         <NavLink
@@ -45,8 +52,8 @@ function Tabs() {
           end
           className={({ isActive }) =>
             cn(
-              'flex h-11 items-center border-b-2 border-transparent font-medium whitespace-nowrap text-muted-foreground hover:text-foreground',
-              isActive && 'border-primary text-primary hover:text-primary',
+              'focus-ring flex h-11 items-center border-b-2 border-transparent font-medium whitespace-nowrap text-muted-foreground transition-colors duration-120 hover:text-foreground focus-visible:-outline-offset-2 md:h-10',
+              isActive && 'border-primary text-foreground',
             )
           }
         >
@@ -75,16 +82,23 @@ export function PropertyPage() {
     <>
       <PageHeader
         title={formatStreet(property.address)}
-        subtitle={`${formatCity(property.address)}${property.archivedAt ? ', archived' : ''}`}
+        subtitle={[property.nickname, formatCity(property.address)].filter(Boolean).join(', ')}
+        status={property.archivedAt && <StatusBadge tone="neutral">Archived</StatusBadge>}
         back={back}
         action={
-          !property.archivedAt && (
-            <CanEdit>
+          <CanEdit>
+            {!property.archivedAt && (
               <FormDialog title="Edit property" trigger={<Button variant="outline">Edit</Button>}>
                 {(close) => <EditPropertyForm property={property} onSaved={close} />}
               </FormDialog>
-            </CanEdit>
-          )
+            )}
+            <ArchiveMenu
+              path={`/properties/${property.id}`}
+              refresh={propertyRefreshKeys}
+              archived={Boolean(property.archivedAt)}
+              what="property"
+            />
+          </CanEdit>
         }
       />
       <Tabs />

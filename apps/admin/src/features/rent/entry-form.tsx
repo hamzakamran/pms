@@ -30,6 +30,7 @@ export function PaymentForm({ leaseId, entry, owedCents = 0, onSaved }: PaymentF
       method: entry?.method,
       reference: entry?.reference,
     },
+    saved: entry ? 'Payment updated' : 'Payment recorded',
     save: async (input) => {
       await saveEntry.mutateAsync(input);
       onSaved();
@@ -67,6 +68,7 @@ export function AdjustmentForm({ leaseId, entry, onSaved }: AdjustmentFormProps)
       amountCents: entry?.amountCents,
       description: entry?.description,
     },
+    saved: entry ? 'Ledger updated' : 'Added to ledger',
     save: async (input) => {
       await saveEntry.mutateAsync(input);
       onSaved();

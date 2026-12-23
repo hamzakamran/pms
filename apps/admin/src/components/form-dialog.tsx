@@ -3,6 +3,8 @@ import type { FieldValues } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -29,10 +31,31 @@ export function FormDialog({ trigger, title, description, children }: FormDialog
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        {children(() => setOpen(false))}
+        <DialogBody>{children(() => setOpen(false))}</DialogBody>
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Keeps the save button in view while a long form scrolls. */
+export function FormFooter({ submitLabel, pending }: { submitLabel: string; pending: boolean }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2 border-t bg-card px-5 py-4 sm:-mx-6 sm:px-6">
+      <DialogClose asChild>
+        <Button type="button" variant="outline" className="max-sm:hidden">
+          Cancel
+        </Button>
+      </DialogClose>
+      <Button type="submit" pending={pending} className="max-sm:flex-1">
+        {submitLabel}
+      </Button>
+    </div>
+  );
+}
+
+/** A separate action below a form, such as archiving the record being edited. */
+export function FormExtra({ children }: { children: ReactNode }) {
+  return <div className="-mx-5 border-t bg-background px-5 py-3 sm:-mx-6 sm:px-6">{children}</div>;
 }
 
 type FormBodyProps<T extends FieldValues> = ApiForm<T> & {
@@ -50,14 +73,17 @@ export function FormBody<T extends FieldValues>({
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
       {children}
-      {errors.root?.message && (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.root.message}
-        </p>
-      )}
-      <Button type="submit" disabled={isSubmitting}>
-        {submitLabel}
-      </Button>
+      {errors.root?.message && <FormError>{errors.root.message}</FormError>}
+      <FormFooter submitLabel={submitLabel} pending={isSubmitting} />
     </form>
+  );
+}
+
+/** A problem with the whole form rather than one field. */
+export function FormError({ children }: { children: ReactNode }) {
+  return (
+    <div role="alert" className="rounded-md bg-destructive-soft px-3 py-2.5 text-destructive">
+      {children}
+    </div>
   );
 }

@@ -6,14 +6,10 @@ import { WorkOrderList } from './work-order-list';
 
 const urgency = ({ priority }: WorkOrder) => WORK_ORDER_PRIORITIES.indexOf(priority);
 
+type Props = { orders: WorkOrder[]; showAddress?: boolean };
+
 /** Work orders split into what still needs doing and what is finished. */
-export function WorkOrderSections({
-  orders,
-  showAddress,
-}: {
-  orders: WorkOrder[];
-  showAddress?: boolean;
-}) {
+export function WorkOrderSections({ orders, showAddress }: Props) {
   const active = orders.filter((order) => !order.archivedAt);
   const archived = orders.filter((order) => order.archivedAt);
   const unfinished = active
@@ -25,7 +21,7 @@ export function WorkOrderSections({
     <div className="grid gap-8">
       {unfinished.length > 0 && (
         <Section title="To do">
-          <WorkOrderList orders={unfinished} showAddress={showAddress} />
+          <WorkOrderList label="Work orders to do" orders={unfinished} showAddress={showAddress} />
         </Section>
       )}
       {finished.length > 0 && (
@@ -37,11 +33,16 @@ export function WorkOrderSections({
             )
           }
         >
-          <WorkOrderList orders={finished} showAddress={showAddress} />
+          <WorkOrderList
+            label="Finished work orders"
+            orders={finished}
+            showAddress={showAddress}
+            finished
+          />
         </Section>
       )}
       <ArchivedList count={archived.length}>
-        <WorkOrderList orders={archived} showAddress={showAddress} />
+        <WorkOrderList label="Archived work orders" orders={archived} showAddress={showAddress} />
       </ArchivedList>
     </div>
   );

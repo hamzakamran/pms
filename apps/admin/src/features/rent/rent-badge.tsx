@@ -4,7 +4,7 @@ import { StatusBadge, type Tone } from '@/components/status-badge';
 const TONES: Record<RentStatus, Tone> = {
   late: 'bad',
   partial: 'warning',
-  due: 'neutral',
+  due: 'info',
   paid: 'good',
 };
 

@@ -1,49 +1,146 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/geist';
 
+/* The source of truth for every color, radius and shadow in the portal. */
 :root {
-  --background: #f5f7f6;
+  /* Surfaces, from the page up */
+  --background: #f7f7f2;
+  --subtle: #f0f1e9;
   --card: #ffffff;
-  --foreground: #1a2321;
-  --muted: #eaeeec;
-  --muted-foreground: #5a6663;
-  --border: #d9dfdc;
-  --input: #bcc6c2;
-  --primary: #1e5b4b;
-  --primary-soft: #e0ece7;
-  --destructive: #ad3427;
-  --destructive-soft: #f9e5e2;
-  --warning: #7a5200;
-  --warning-soft: #f8ecd2;
-  --radius: 0.5rem;
+
+  /* Text. Both pass WCAG AA on every surface above. */
+  --foreground: #252b27;
+  --muted-foreground: #5f665f;
+
+  /* Lines */
+  --border: #e6e8e1;
+  --border-strong: #d7dcd2;
+  --input: #c6ccc0;
+
+  /* Brand: forest for actions and the current location, sages for quieter marks */
+  --primary: #344c3d;
+  --primary-hover: #2a3f32;
+  --primary-soft: #e8ede5;
+  --sage: #738675;
+  --sage-muted: #a6b2a0;
+
+  /* Status */
+  --success: #3a6349;
+  --warning: #7a5a1e;
+  --warning-soft: #f5eedd;
+  --destructive: #954534;
+  --destructive-hover: #7f3a2b;
+  --destructive-soft: #f6e9e4;
+  --info: #46607a;
+
+  --overlay: rgb(37 43 39 / 0.4);
+  --shadow-color: 37 43 39;
 }
 
 /* Only these names are available as utilities, such as bg-card or text-muted-foreground. */
 @theme inline {
-  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-subtle: var(--subtle);
   --color-card: var(--card);
-  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
-  --color-secondary: var(--muted);
-  --color-secondary-foreground: var(--foreground);
-  --color-accent: var(--muted);
-  --color-accent-foreground: var(--foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--primary);
   --color-primary: var(--primary);
   --color-primary-foreground: #ffffff;
+  --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
-  --color-destructive: var(--destructive);
-  --color-destructive-soft: var(--destructive-soft);
+  --color-sage: var(--sage);
+  --color-sage-muted: var(--sage-muted);
+  --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-info: var(--info);
+  --color-overlay: var(--overlay);
+
+  /* sm: badges. md: controls. lg: surfaces. xl: dialogs. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Only things that float above the page cast a shadow. */
+  --shadow-popover: 0 8px 24px -8px rgb(var(--shadow-color) / 0.18);
+  --shadow-dialog: 0 24px 64px -16px rgb(var(--shadow-color) / 0.3);
+
+  --container-page: 78rem;
+}
+
+/*
+ * The type scale. Each role sets size, line height, tracking and weight together, so pages pick a
+ * role instead of combining sizes and weights. Plain text needs no class.
+ */
+@utility type-display {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+@utility type-title {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+@utility type-figure {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+@utility type-heading {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+}
+@utility type-meta {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+@utility type-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* One focus style for everything that isn't a text field. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* The surface that tables, details and lists sit on. */
+@utility surface {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+@utility text-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--sage-muted);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 @layer base {
@@ -54,11 +151,22 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
+
+    @media (width >= 48rem) {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
   }
-  button:not(:disabled) {
+  button:not(:disabled),
+  summary {
     cursor: pointer;
+  }
+  .lucide {
+    stroke-width: 1.75;
   }
 }
 

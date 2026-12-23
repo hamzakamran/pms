@@ -1,40 +1,104 @@
-import type { Lease } from '@pms/shared';
-import { Link } from 'react-router';
-import { formatHome, formatLeaseDates, formatMoney, formatNames } from '@/lib/format';
+import { type Lease, LEASE_STATUSES } from '@pms/shared';
+import { CellNote, type Column, DataTable } from '@/components/data-table';
+import {
+  formatAmount,
+  formatDate,
+  formatHome,
+  formatLeaseDates,
+  formatMoney,
+  formatNames,
+} from '@/lib/format';
 import { LeaseBadge } from './lease-badge';
 
+type By = 'home' | 'tenants' | 'dates';
 type Props = {
+  label: string;
   leases: Lease[];
   /** What tells the leases apart on this screen. */
-  by: 'home' | 'tenants';
+  by: By;
 };
 
-function heading(lease: Lease, by: Props['by']) {
+function Heading({ lease, by }: { lease: Lease; by: By }) {
   if (by === 'home') return formatHome(lease);
+  if (by === 'dates') return formatLeaseDates(lease);
   const names = formatNames(lease.tenants);
-  return lease.unitLabel ? `${lease.unitLabel}: ${names}` : names;
-}
-
-export function LeaseList({ leases, by }: Props) {
+  if (!lease.unitLabel) return names;
   return (
-    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-      {leases.map((lease) => (
-        <li key={lease.id}>
-          <Link
-            to={`/leases/${lease.id}`}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-4 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:grid-cols-[2fr_1fr_8rem] md:gap-6"
-          >
-            <span className="min-w-0">
-              <span className="block font-medium">{heading(lease, by)}</span>
-              <span className="block text-sm text-muted-foreground">{formatLeaseDates(lease)}</span>
-            </span>
-            <span className="order-last text-sm md:order-none md:text-base">
-              {formatMoney(lease.rentCents)} a month
-            </span>
-            <LeaseBadge status={lease.status} />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      {lease.unitLabel}
+      <CellNote>{names}</CellNote>
+    </>
   );
 }
+
+const HEADERS: Record<By, string> = { home: 'Home', tenants: 'Lease', dates: 'Dates' };
+
+const dateColumns: Column<Lease>[] = [
+  { key: 'dates', header: 'Dates', phone: 'meta', phoneOnly: true, cell: formatLeaseDates },
+  {
+    key: 'start',
+    header: 'Starts',
+    phone: 'hidden',
+    needs: 'medium',
+    width: 'md:w-28',
+    sort: ({ startDate }) => startDate,
+    cell: ({ startDate }) => formatDate(startDate),
+  },
+  {
+    key: 'end',
+    header: 'Ends',
+    phone: 'hidden',
+    width: 'md:w-32',
+    sort: ({ endDate }) => endDate,
+    cell: ({ endDate }) =>
+      endDate ? formatDate(endDate) : <span className="text-muted-foreground">Month to month</span>,
+  },
+];
+
+const columnsFor = (by: By): Column<Lease>[] => [
+  {
+    key: 'lease',
+    header: HEADERS[by],
+    phone: 'title',
+    sort: (lease) =>
+      by === 'home'
+        ? formatHome(lease)
+        : by === 'dates'
+          ? lease.startDate
+          : (lease.unitLabel ?? formatNames(lease.tenants)),
+    cell: (lease) => <Heading lease={lease} by={by} />,
+  },
+  ...(by === 'dates' ? [] : dateColumns),
+  {
+    key: 'status',
+    header: 'Status',
+    phone: 'aside',
+    width: 'md:w-30',
+    sort: ({ status }) => LEASE_STATUSES.indexOf(status),
+    cell: ({ status }) => <LeaseBadge status={status} />,
+  },
+  {
+    key: 'rent',
+    header: 'Monthly rent',
+    phone: 'side',
+    align: 'right',
+    width: 'md:w-30',
+    sort: ({ rentCents }) => rentCents,
+    cell: ({ rentCents }) => (
+      <>
+        <span className="md:hidden">{formatMoney(rentCents)} a month</span>
+        <span className="max-md:hidden">{formatAmount(rentCents)}</span>
+      </>
+    ),
+  },
+];
+
+export const LeaseList = ({ label, leases, by }: Props) => (
+  <DataTable
+    label={label}
+    columns={columnsFor(by)}
+    rows={leases}
+    rowKey={({ id }) => id}
+    rowLink={({ id }) => `/leases/${id}`}
+  />
+);

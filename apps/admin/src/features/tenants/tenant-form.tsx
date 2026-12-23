@@ -11,6 +11,7 @@ export function TenantForm({ tenant, onSaved }: Props) {
   const { form, onSubmit } = useApiForm({
     schema: tenantInputSchema,
     defaultValues: tenant ?? {},
+    saved: tenant ? 'Tenant updated' : 'Tenant added',
     save: async (input) => onSaved(await saveTenant.mutateAsync(input)),
   });
   return (

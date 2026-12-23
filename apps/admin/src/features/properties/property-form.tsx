@@ -81,6 +81,7 @@ export function NewPropertyForm({ ownerId = '', onSaved }: NewPropertyFormProps)
   const { form, onSubmit } = useApiForm({
     schema: newPropertySchema,
     defaultValues: { ownerId, type: 'single_family', unitCount: 2, home: {} },
+    saved: 'Property added',
     save: async ({ unitCount, home, ...property }) => {
       const units =
         property.type === 'single_family'
@@ -120,6 +121,7 @@ export function EditPropertyForm({ property, onSaved }: EditPropertyFormProps) {
   const { form, onSubmit } = useApiForm({
     schema: propertyInputSchema,
     defaultValues: property,
+    saved: 'Property updated',
     save: async (input) => {
       await updateProperty.mutateAsync(input);
       onSaved();

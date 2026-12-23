@@ -1,13 +1,16 @@
 import type { Owner } from '@pms/shared';
 import { useNavigate, useParams } from 'react-router';
-import { ArchiveButton } from '@/components/archive-button';
-import { Details, Section } from '@/components/details';
+import { ArchiveMenu } from '@/components/archive-button';
+import { DetailLayout, Details, Section } from '@/components/details';
+import { EmptyState } from '@/components/empty-state';
 import { FormDialog } from '@/components/form-dialog';
 import { QueryStatus } from '@/components/query-status';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { CanEdit } from '@/features/auth/can-edit';
 import { OwnerForm } from '@/features/owners/owner-form';
 import { useOwners } from '@/features/owners/use-owners';
+import { PortfolioStats } from '@/features/properties/portfolio-stats';
 import { NewPropertyForm } from '@/features/properties/property-form';
 import { PropertyList } from '@/features/properties/property-list';
 import { useProperties } from '@/features/properties/use-properties';
@@ -54,7 +57,7 @@ export function OwnerPage() {
       <>
         <PageHeader title="Owner" back={back} />
         <QueryStatus query={owners} loading="Loading owner…" />
-        {owners.data && <p>This owner doesn't exist.</p>}
+        {owners.data && <EmptyState title="This owner doesn't exist" />}
       </>
     );
   }
@@ -62,56 +65,74 @@ export function OwnerPage() {
   const owned = properties.data?.filter(
     (property) => property.ownerId === owner.id && !property.archivedAt,
   );
+  const isArchived = Boolean(owner.archivedAt);
   return (
     <>
       <PageHeader
         title={owner.name}
-        subtitle={`${describeOwner(owner)}${owner.archivedAt ? ', archived' : ''}`}
+        subtitle={describeOwner(owner)}
+        status={isArchived && <StatusBadge tone="neutral">Archived</StatusBadge>}
         back={back}
         action={
-          !owner.archivedAt && (
-            <CanEdit>
+          <CanEdit>
+            {!isArchived && (
               <FormDialog title="Edit owner" trigger={<Button variant="outline">Edit</Button>}>
                 {(close) => <OwnerForm owner={owner} onSaved={close} />}
               </FormDialog>
-            </CanEdit>
-          )
+            )}
+            <ArchiveMenu
+              path={`/owners/${owner.id}`}
+              refresh={[ownersKey]}
+              archived={isArchived}
+              what="owner"
+            />
+          </CanEdit>
         }
       />
       <div className="grid gap-8">
-        <OwnerDetails owner={owner} />
-        <Section
-          title="Properties"
-          action={
-            !owner.archivedAt && (
-              <CanEdit>
-                <FormDialog
-                  title="Add property"
-                  trigger={<Button variant="outline">Add property</Button>}
-                >
-                  {() => (
-                    <NewPropertyForm
-                      ownerId={owner.id}
-                      onSaved={(property) => navigate(`/properties/${property.id}`)}
-                    />
-                  )}
-                </FormDialog>
-              </CanEdit>
-            )
+        {owned && owned.length > 0 && <PortfolioStats properties={owned} />}
+        <DetailLayout
+          aside={
+            <Section title="Owner details">
+              <OwnerDetails owner={owner} />
+            </Section>
           }
         >
-          <QueryStatus query={properties} loading="Loading properties…" />
-          {owned?.length === 0 && <p className="text-muted-foreground">No properties yet.</p>}
-          {owned && owned.length > 0 && <PropertyList properties={owned} />}
-        </Section>
-        <CanEdit>
-          <ArchiveButton
-            path={`/owners/${owner.id}`}
-            refresh={[ownersKey]}
-            archived={Boolean(owner.archivedAt)}
-            what="owner"
-          />
-        </CanEdit>
+          <Section
+            title="Properties"
+            action={
+              !isArchived && (
+                <CanEdit>
+                  <FormDialog
+                    title="Add property"
+                    trigger={
+                      <Button variant="outline" size="sm">
+                        Add property
+                      </Button>
+                    }
+                  >
+                    {() => (
+                      <NewPropertyForm
+                        ownerId={owner.id}
+                        onSaved={(property) => navigate(`/properties/${property.id}`)}
+                      />
+                    )}
+                  </FormDialog>
+                </CanEdit>
+              )
+            }
+          >
+            <QueryStatus query={properties} loading="Loading properties…" />
+            {owned?.length === 0 && (
+              <EmptyState title="No properties yet">
+                Add the first one to track its leases and rent.
+              </EmptyState>
+            )}
+            {owned && owned.length > 0 && (
+              <PropertyList label="Properties" properties={owned} showOwner={false} />
+            )}
+          </Section>
+        </DetailLayout>
       </div>
     </>
   );

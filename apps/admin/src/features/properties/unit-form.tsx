@@ -27,6 +27,7 @@ export function UnitForm({ propertyId, unit, showLabel, onSaved }: Props) {
   const { form, onSubmit } = useApiForm({
     schema: unitInputSchema,
     defaultValues: unit ?? {},
+    saved: !unit ? 'Unit added' : showLabel ? 'Unit updated' : 'Home updated',
     save: async (input) => {
       await saveUnit.mutateAsync(input);
       onSaved();

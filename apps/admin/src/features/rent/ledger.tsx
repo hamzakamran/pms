@@ -6,19 +6,18 @@ import {
   nextMonth,
   PAYMENT_METHOD_LABELS,
 } from '@pms/shared';
-import { cn } from 'cn';
 import { Pencil } from 'lucide-react';
 import { ArchiveButton } from '@/components/archive-button';
 import { ArchivedList } from '@/components/archived-list';
-import { FormDialog } from '@/components/form-dialog';
+import { type Column, DataTable } from '@/components/data-table';
+import { EmptyState } from '@/components/empty-state';
+import { FormDialog, FormExtra } from '@/components/form-dialog';
 import { Button } from '@/components/ui/button';
 import { CanEdit } from '@/features/auth/can-edit';
 import { leaseRefreshKeys } from '@/features/leases/use-leases';
-import { formatDate, formatMoney, formatMonth } from '@/lib/format';
+import { formatAmount, formatDate, formatMonth } from '@/lib/format';
 import { AdjustmentForm, PaymentForm } from './entry-form';
 import { RentBadge } from './rent-badge';
-
-const listStyle = 'divide-y rounded-lg border bg-card';
 
 function describeEntry({ type, method, reference, description }: LedgerEntry) {
   if (type !== 'payment') return description ?? 'Adjustment';
@@ -59,69 +58,175 @@ function EntryActions({ leaseId, entry }: { leaseId: string; entry: LedgerEntry 
       {(close) => (
         <>
           <Form leaseId={leaseId} entry={entry} onSaved={close} />
-          <ArchiveButton {...archive} archived={false} onDone={close} />
+          <FormExtra>
+            <ArchiveButton {...archive} archived={false} onDone={close} />
+          </FormExtra>
         </>
       )}
     </FormDialog>
   );
 }
 
+type Row = LedgerLine & {
+  /** What the tenants owed once this line was counted. */
+  balanceAfterCents: number;
+};
+
+/** The lines run oldest first, so each balance builds on the one before it. */
+function withBalances(lines: LedgerLine[]): Row[] {
+  let balanceAfterCents = 0;
+  return lines.map((line) => {
+    balanceAfterCents += line.amountCents;
+    return { ...line, balanceAfterCents };
+  });
+}
+
+const formatSigned = (cents: number) =>
+  cents < 0 ? `\u2212${formatAmount(-cents)}` : formatAmount(cents);
+
+const columnsFor = (leaseId: string): Column<Row>[] => [
+  {
+    key: 'description',
+    header: 'Description',
+    phone: 'title',
+    cell: (line) => <span className="font-medium">{describeLine(line)}</span>,
+  },
+  {
+    key: 'date',
+    header: 'Date',
+    phone: 'meta',
+    width: 'md:w-28',
+    cell: ({ date }) => formatDate(date),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    phone: 'aside',
+    width: 'md:w-24',
+    cell: ({ status }) => status && <RentBadge status={status} />,
+  },
+  {
+    key: 'amount',
+    header: 'Amount',
+    phone: 'side',
+    phoneOnly: true,
+    cell: ({ amountCents }) => (
+      <span className={amountCents < 0 ? 'text-success' : undefined}>
+        {formatSigned(amountCents)}
+      </span>
+    ),
+  },
+  {
+    key: 'charge',
+    header: 'Charges',
+    phone: 'hidden',
+    align: 'right',
+    width: 'md:w-24',
+    cell: ({ amountCents }) => amountCents >= 0 && formatAmount(amountCents),
+  },
+  {
+    key: 'credit',
+    header: 'Payments',
+    phone: 'hidden',
+    align: 'right',
+    width: 'md:w-24',
+    cell: ({ amountCents }) =>
+      amountCents < 0 && <span className="text-success">{formatAmount(-amountCents)}</span>,
+  },
+  {
+    key: 'balance',
+    header: 'Balance',
+    phone: 'hidden',
+    align: 'right',
+    needs: 'medium',
+    width: 'md:w-24',
+    cell: ({ balanceAfterCents }) => (
+      <span className="text-muted-foreground">{formatSigned(balanceAfterCents)}</span>
+    ),
+  },
+  {
+    key: 'actions',
+    header: 'Edit',
+    hideHeader: true,
+    phone: 'action',
+    align: 'right',
+    width: 'md:w-14',
+    cell: ({ entry }) => (
+      <CanEdit>
+        {/* Keeps the amounts aligned on phones, where some lines can't be edited. */}
+        <span className="block w-11 md:w-auto">
+          {entry && <EntryActions leaseId={leaseId} entry={entry} />}
+        </span>
+      </CanEdit>
+    ),
+  },
+];
+
+const archivedColumnsFor = (leaseId: string): Column<LedgerEntry>[] => [
+  {
+    key: 'description',
+    header: 'Description',
+    phone: 'title',
+    cell: (entry) => <span className="font-medium">{describeEntry(entry)}</span>,
+  },
+  {
+    key: 'date',
+    header: 'Date',
+    phone: 'meta',
+    width: 'md:w-32',
+    cell: ({ date }) => formatDate(date),
+  },
+  {
+    key: 'amount',
+    header: 'Amount',
+    phone: 'side',
+    align: 'right',
+    width: 'md:w-28',
+    cell: ({ amountCents }) => formatAmount(amountCents),
+  },
+  {
+    key: 'actions',
+    header: 'Restore',
+    hideHeader: true,
+    phone: 'below',
+    align: 'right',
+    width: 'md:w-48',
+    cell: (entry) => (
+      <CanEdit>
+        <span className="flex md:justify-end">
+          <EntryActions leaseId={leaseId} entry={entry} />
+        </span>
+      </CanEdit>
+    ),
+  },
+];
+
 /** Everything charged and received, newest first. */
 export function Ledger({ lease }: { lease: LeaseDetail }) {
-  const lines = lease.account.lines.toReversed();
+  const rows = withBalances(lease.account.lines).toReversed();
   const archived = lease.entries.filter((entry) => entry.archivedAt);
   return (
-    <div>
-      {lines.length === 0 ? (
-        <p className="text-muted-foreground">
-          Nothing yet. Rent appears here on the day it is due.
-        </p>
+    <>
+      {rows.length === 0 ? (
+        <EmptyState title="Nothing in the ledger yet">
+          Rent appears here on the day it is due.
+        </EmptyState>
       ) : (
-        <ul className={listStyle}>
-          {lines.map((line) => (
-            <li key={line.key} className="flex min-h-18 items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-medium break-words">{describeLine(line)}</p>
-                <p className="text-sm text-muted-foreground">{formatDate(line.date)}</p>
-              </div>
-              <div className="flex flex-col items-end gap-1 md:flex-row md:items-center md:gap-4">
-                {line.status && <RentBadge status={line.status} />}
-                <p
-                  className={cn(
-                    'md:min-w-24 md:text-right',
-                    line.amountCents < 0 && 'text-primary',
-                  )}
-                >
-                  {formatMoney(line.amountCents)}
-                </p>
-              </div>
-              <CanEdit>
-                {/* Keeps the amounts aligned on lines that can't be edited. */}
-                <div className="w-11 shrink-0 md:w-9">
-                  {line.entry && <EntryActions leaseId={lease.id} entry={line.entry} />}
-                </div>
-              </CanEdit>
-            </li>
-          ))}
-        </ul>
+        <DataTable
+          label="Rent ledger"
+          columns={columnsFor(lease.id)}
+          rows={rows}
+          rowKey={({ key }) => key}
+        />
       )}
       <ArchivedList count={archived.length}>
-        <ul className={listStyle}>
-          {archived.map((entry) => (
-            <li key={entry.id} className="flex items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-medium break-words">{describeEntry(entry)}</p>
-                <p className="text-sm text-muted-foreground">
-                  {formatMoney(entry.amountCents)}, {formatDate(entry.date)}
-                </p>
-              </div>
-              <CanEdit>
-                <EntryActions leaseId={lease.id} entry={entry} />
-              </CanEdit>
-            </li>
-          ))}
-        </ul>
+        <DataTable
+          label="Archived ledger entries"
+          columns={archivedColumnsFor(lease.id)}
+          rows={archived}
+          rowKey={({ id }) => id}
+        />
       </ArchivedList>
-    </div>
+    </>
   );
 }

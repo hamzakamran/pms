@@ -19,6 +19,7 @@ export function OwnerForm({ owner, onSaved }: Props) {
   const { form, onSubmit } = useApiForm({
     schema: ownerInputSchema,
     defaultValues: owner ?? { type: 'llc', relationship: 'family' },
+    saved: owner ? 'Owner updated' : 'Owner added',
     save: async (input) => onSaved(await saveOwner.mutateAsync(input)),
   });
   const type = useWatch({ control: form.control, name: 'type' });

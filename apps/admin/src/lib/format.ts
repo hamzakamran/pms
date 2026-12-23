@@ -20,6 +20,9 @@ const dollarsAndCents = new Intl.NumberFormat('en-US', { style: 'currency', curr
 export const formatMoney = (cents: number) =>
   (cents % 100 === 0 ? wholeDollars : dollarsAndCents).format(cents / 100);
 
+/** Always with cents, so amounts line up in a table column. */
+export const formatAmount = (cents: number) => dollarsAndCents.format(cents / 100);
+
 const mediumDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
 /** For moments in time, shown in the viewer's time zone. */
@@ -65,3 +68,12 @@ const monthAndYear = new Intl.DateTimeFormat('en-US', {
 
 /** The month a calendar date falls in, such as "May 2027". */
 export const formatMonth = (date: string) => monthAndYear.format(new Date(`${date}T00:00:00Z`));
+
+const weekdayAndDate = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+});
+
+/** Such as "Tuesday, May 4". */
+export const formatToday = () => weekdayAndDate.format(new Date());

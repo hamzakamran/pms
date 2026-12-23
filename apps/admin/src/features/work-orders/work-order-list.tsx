@@ -1,44 +1,109 @@
-import type { WorkOrder } from '@pms/shared';
-import { Link } from 'react-router';
-import { formatDate, formatHome, formatMoney } from '@/lib/format';
-import { WorkOrderBadges } from './work-order-badges';
+import { WORK_ORDER_PRIORITIES, WORK_ORDER_STATUSES, type WorkOrder } from '@pms/shared';
+import { CellNote, type Column, DataTable } from '@/components/data-table';
+import { formatAmount, formatDate, formatHome } from '@/lib/format';
+import { WorkOrderBadges, WorkOrderPriority, WorkOrderStatusBadge } from './work-order-badges';
 
 type Props = {
+  label: string;
   orders: WorkOrder[];
   /** Off on a property's own page, where only the unit is worth repeating. */
   showAddress?: boolean;
+  /** Finished work is listed by when it was completed instead of its priority. */
+  finished?: boolean;
 };
 
-export function WorkOrderList({ orders, showAddress = true }: Props) {
-  return (
-    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-      {orders.map((order) => {
-        const place = showAddress ? formatHome(order) : order.unitLabel;
-        const date = order.completedOn
-          ? `Completed ${formatDate(order.completedOn)}`
-          : `Reported ${formatDate(order.reportedOn)}`;
+const describeDate = ({ completedOn, reportedOn }: WorkOrder) =>
+  completedOn ? `Completed ${formatDate(completedOn)}` : `Reported ${formatDate(reportedOn)}`;
+
+const notSet = <span className="text-muted-foreground">Not set</span>;
+
+function columnsFor({ showAddress, finished }: Required<Pick<Props, 'showAddress' | 'finished'>>) {
+  const columns: Column<WorkOrder>[] = [
+    {
+      key: 'title',
+      header: 'Work',
+      phone: 'title',
+      sort: ({ title }) => title,
+      cell: (order) => {
+        const place = showAddress ? formatHome(order) : (order.unitLabel ?? 'Whole property');
         return (
-          <li key={order.id}>
-            <Link
-              to={`/work-orders/${order.id}`}
-              className="grid gap-2 p-4 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:grid-cols-[1fr_7rem_13rem] md:items-center md:gap-6"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium break-words">{order.title}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {place ? `${place}. ${date}` : date}
-                </span>
-              </span>
-              {order.costCents !== undefined && (
-                <span className="md:text-right">{formatMoney(order.costCents)}</span>
-              )}
-              <span className="md:col-start-3">
-                <WorkOrderBadges order={order} />
-              </span>
-            </Link>
-          </li>
+          <>
+            {order.title}
+            <CellNote>{place}</CellNote>
+          </>
         );
-      })}
-    </ul>
-  );
+      },
+    },
+    { key: 'when', header: 'Date', phone: 'meta', phoneOnly: true, cell: describeDate },
+    {
+      key: 'badges',
+      header: 'Status',
+      phone: 'below',
+      phoneOnly: true,
+      cell: (order) => <WorkOrderBadges order={order} />,
+    },
+    {
+      key: 'vendor',
+      header: 'Vendor',
+      phone: 'hidden',
+      needs: 'wide',
+      width: 'md:w-40',
+      sort: ({ vendorName }) => vendorName,
+      cell: ({ vendorName }) => vendorName ?? notSet,
+    },
+    finished
+      ? {
+          key: 'completed',
+          header: 'Completed',
+          phone: 'hidden',
+          width: 'md:w-32',
+          sort: ({ completedOn }) => completedOn,
+          cell: ({ completedOn }) => completedOn && formatDate(completedOn),
+        }
+      : {
+          key: 'reported',
+          header: 'Reported',
+          phone: 'hidden',
+          width: 'md:w-32',
+          sort: ({ reportedOn }) => reportedOn,
+          cell: ({ reportedOn }) => formatDate(reportedOn),
+        },
+    {
+      key: 'priority',
+      header: 'Priority',
+      phone: 'hidden',
+      width: 'md:w-24',
+      sort: ({ priority }) => WORK_ORDER_PRIORITIES.indexOf(priority),
+      cell: (order) => <WorkOrderPriority order={order} />,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      phone: 'hidden',
+      width: 'md:w-28',
+      sort: ({ status }) => WORK_ORDER_STATUSES.indexOf(status),
+      cell: (order) => <WorkOrderStatusBadge order={order} />,
+    },
+    {
+      key: 'cost',
+      header: 'Cost',
+      phone: 'side',
+      align: 'right',
+      needs: 'wide',
+      width: 'md:w-28',
+      sort: ({ costCents }) => costCents,
+      cell: ({ costCents }) => costCents !== undefined && formatAmount(costCents),
+    },
+  ];
+  return columns;
 }
+
+export const WorkOrderList = ({ label, orders, showAddress = true, finished = false }: Props) => (
+  <DataTable
+    label={label}
+    columns={columnsFor({ showAddress, finished })}
+    rows={orders}
+    rowKey={({ id }) => id}
+    rowLink={({ id }) => `/work-orders/${id}`}
+  />
+);

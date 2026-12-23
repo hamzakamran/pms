@@ -1,12 +1,15 @@
 import { useParams } from 'react-router';
-import { ArchiveButton } from '@/components/archive-button';
-import { Details, Section } from '@/components/details';
+import { ArchiveMenu } from '@/components/archive-button';
+import { DetailLayout, Details, Section } from '@/components/details';
+import { EmptyState } from '@/components/empty-state';
 import { FormDialog } from '@/components/form-dialog';
 import { QueryStatus } from '@/components/query-status';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { CanEdit } from '@/features/auth/can-edit';
 import { LeaseList } from '@/features/leases/lease-list';
-import { useLeases } from '@/features/leases/use-leases';
+import { useLeases, useRent } from '@/features/leases/use-leases';
+import { RentTable } from '@/features/rent/rent-table';
 import { TenantForm } from '@/features/tenants/tenant-form';
 import { useTenants } from '@/features/tenants/use-tenants';
 import { PageHeader } from '@/layout/page-header';
@@ -19,6 +22,7 @@ export function TenantPage() {
   const { tenantId } = useParams();
   const tenants = useTenants();
   const leases = useLeases();
+  const { data: rent } = useRent();
   const tenant = tenants.data?.find(({ id }) => id === tenantId);
 
   if (!tenant) {
@@ -26,56 +30,64 @@ export function TenantPage() {
       <>
         <PageHeader title="Tenant" back={back} />
         <QueryStatus query={tenants} loading="Loading tenant…" />
-        {tenants.data && <p>This tenant doesn't exist.</p>}
+        {tenants.data && <EmptyState title="This tenant doesn't exist" />}
       </>
     );
   }
 
+  const isArchived = Boolean(tenant.archivedAt);
   const theirs = leases.data?.filter(
     (lease) => !lease.archivedAt && lease.tenantIds.includes(tenant.id),
   );
+  const balances = rent?.rows.filter(({ lease }) => lease.tenantIds.includes(tenant.id)) ?? [];
   return (
     <>
       <PageHeader
         title={tenant.name}
-        subtitle={tenant.archivedAt ? 'Archived' : undefined}
+        status={isArchived && <StatusBadge tone="neutral">Archived</StatusBadge>}
         back={back}
         action={
-          !tenant.archivedAt && (
-            <CanEdit>
+          <CanEdit>
+            {!isArchived && (
               <FormDialog title="Edit tenant" trigger={<Button variant="outline">Edit</Button>}>
                 {(close) => <TenantForm tenant={tenant} onSaved={close} />}
               </FormDialog>
-            </CanEdit>
-          )
+            )}
+            <ArchiveMenu
+              path={`/tenants/${tenant.id}`}
+              refresh={[tenantsKey]}
+              archived={isArchived}
+              what="tenant"
+            />
+          </CanEdit>
         }
       />
-      <div className="grid gap-8">
-        <Details
-          items={[
-            { label: 'Phone', value: contactLink('tel', tenant.phone) },
-            { label: 'Email', value: contactLink('mailto', tenant.email) },
-            { label: 'Notes', value: tenant.notes },
-          ]}
-        />
+      <DetailLayout
+        aside={
+          <Section title="Contact">
+            <Details
+              items={[
+                { label: 'Phone', value: contactLink('tel', tenant.phone) },
+                { label: 'Email', value: contactLink('mailto', tenant.email) },
+                { label: 'Notes', value: tenant.notes },
+              ]}
+            />
+          </Section>
+        }
+      >
+        {balances.length > 0 && (
+          <Section title="Rent">
+            <RentTable label="Rent" rows={balances} />
+          </Section>
+        )}
         <Section title="Leases">
           <QueryStatus query={leases} loading="Loading leases…" />
           {theirs?.length === 0 && (
-            <p className="text-muted-foreground">
-              No leases yet. Add one from the property's Leases tab.
-            </p>
+            <EmptyState title="No leases yet">Add one from the property's Leases tab.</EmptyState>
           )}
-          {theirs && theirs.length > 0 && <LeaseList leases={theirs} by="home" />}
+          {theirs && theirs.length > 0 && <LeaseList label="Leases" leases={theirs} by="home" />}
         </Section>
-        <CanEdit>
-          <ArchiveButton
-            path={`/tenants/${tenant.id}`}
-            refresh={[tenantsKey]}
-            archived={Boolean(tenant.archivedAt)}
-            what="tenant"
-          />
-        </CanEdit>
-      </div>
+      </DetailLayout>
     </>
   );
 }

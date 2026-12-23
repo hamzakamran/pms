@@ -8,6 +8,7 @@ import {
 } from 'react-hook-form';
 import type { z } from 'zod';
 import { applyApiError } from './form-errors';
+import { showToast } from './toast';
 
 /** Empty inputs hold '', but the shared schemas expect optional fields to be missing. */
 function dropBlanks(value: unknown): unknown {
@@ -21,6 +22,8 @@ type Options<Input extends FieldValues, Output> = {
   defaultValues: DefaultValues<Input>;
   /** Receives validated data. Errors it throws are shown on the form. */
   save: (data: Output) => Promise<unknown>;
+  /** Confirms the save, such as "Payment recorded". */
+  saved: string;
 };
 
 export type ApiForm<Input extends FieldValues> = {
@@ -33,6 +36,7 @@ export function useApiForm<Input extends FieldValues, Output>({
   schema,
   defaultValues,
   save,
+  saved,
 }: Options<Input, Output>): ApiForm<Input> {
   const validate = zodResolver(schema) as unknown as Resolver<Input>;
   const form = useForm<Input>({
@@ -42,6 +46,7 @@ export function useApiForm<Input extends FieldValues, Output>({
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await save(schema.parse(dropBlanks(values)));
+      showToast(saved);
     } catch (error) {
       applyApiError(error, form.setError);
     }

@@ -1,7 +1,19 @@
+import { Fragment } from 'react';
+
 /** An email address or phone number that opens the matching app. */
 export const contactLink = (scheme: 'mailto' | 'tel', value: string | undefined) =>
   value && (
-    <a href={`${scheme}:${value}`} className="underline underline-offset-4">
-      {value}
+    <a href={`${scheme}:${value}`} className="text-link wrap-anywhere">
+      {/* A long email breaks before the @, not in the middle of a word. */}
+      {value.split('@').map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && (
+            <>
+              <wbr />@
+            </>
+          )}
+          {part}
+        </Fragment>
+      ))}
     </a>
   );

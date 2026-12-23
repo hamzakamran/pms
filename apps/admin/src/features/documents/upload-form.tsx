@@ -8,11 +8,12 @@ import {
 } from '@pms/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
+import { FormError, FormFooter } from '@/components/form-dialog';
 import { FormField } from '@/components/form-field';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { plural } from '@/lib/format';
+import { showToast } from '@/lib/toast';
 import { documentsKey, uploadFile } from './use-documents';
 
 type Failure = { file: File; reason: string };
@@ -62,6 +63,8 @@ export function UploadForm({ propertyId, workOrderId, initialCategory, onDone }:
     }
     setProgress(null);
     await queryClient.invalidateQueries({ queryKey: documentsKey(propertyId) });
+    const uploaded = files.length - failed.length;
+    if (uploaded > 0) showToast(`${plural(uploaded, 'file')} uploaded`);
     if (failed.length === 0) return onDone();
     // Only the failed files stay selected, so trying again doesn't upload the others twice.
     setFailures(failed);
@@ -95,7 +98,7 @@ export function UploadForm({ propertyId, workOrderId, initialCategory, onDone }:
             multiple
             accept={ACCEPTED_EXTENSIONS.join(',')}
             disabled={progress !== null}
-            className="h-auto py-2.5 md:h-auto md:py-1.5"
+            className="h-auto py-2 pl-2 md:h-auto md:py-1 md:pl-1"
             onChange={(event) => {
               setFiles([...(event.target.files ?? [])]);
               setFailures([]);
@@ -104,7 +107,7 @@ export function UploadForm({ propertyId, workOrderId, initialCategory, onDone }:
         )}
       </FormField>
       {failures.length > 0 && (
-        <div role="alert" className="text-sm text-destructive">
+        <FormError>
           <p>{plural(failures.length, "file wasn't", "files weren't")} uploaded:</p>
           <ul className="list-disc pl-5">
             {failures.map(({ file, reason }, index) => (
@@ -113,11 +116,12 @@ export function UploadForm({ propertyId, workOrderId, initialCategory, onDone }:
               </li>
             ))}
           </ul>
-        </div>
+        </FormError>
       )}
-      <Button type="submit" disabled={progress !== null}>
-        {progress ?? (failures.length > 0 ? 'Try again' : 'Upload')}
-      </Button>
+      <FormFooter
+        submitLabel={progress ?? (failures.length > 0 ? 'Try again' : 'Upload')}
+        pending={progress !== null}
+      />
       <p role="status" className="sr-only">
         {progress}
       </p>

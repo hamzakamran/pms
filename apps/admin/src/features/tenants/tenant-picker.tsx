@@ -33,11 +33,11 @@ export function TenantPicker({ value, onChange, error }: Props) {
         )}
       </FormField>
       {value.length > 0 && (
-        <ul className="divide-y rounded-md border">
+        <ul className="surface divide-y">
           {value.map((id) => {
             const name = tenants.find((tenant) => tenant.id === id)?.name ?? 'Loading…';
             return (
-              <li key={id} className="flex items-center justify-between gap-2 pl-3">
+              <li key={id} className="flex items-center justify-between gap-2 pr-1 pl-3 md:py-0.5">
                 <span className="min-w-0 truncate">{name}</span>
                 <Button
                   type="button"
@@ -58,7 +58,7 @@ export function TenantPicker({ value, onChange, error }: Props) {
         <FormDialog
           title="Add tenant"
           trigger={
-            <Button type="button" variant="outline">
+            <Button variant="outline" size="sm">
               Add a new person
             </Button>
           }

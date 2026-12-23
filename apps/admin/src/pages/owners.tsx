@@ -1,6 +1,8 @@
 import type { Owner } from '@pms/shared';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { ArchivedList } from '@/components/archived-list';
+import { type Column, DataTable } from '@/components/data-table';
+import { EmptyState } from '@/components/empty-state';
 import { FormDialog } from '@/components/form-dialog';
 import { QueryStatus } from '@/components/query-status';
 import { Button } from '@/components/ui/button';
@@ -8,28 +10,63 @@ import { CanEdit } from '@/features/auth/can-edit';
 import { OwnerForm } from '@/features/owners/owner-form';
 import { useOwners } from '@/features/owners/use-owners';
 import { PageHeader } from '@/layout/page-header';
-import { describeOwner, plural } from '@/lib/format';
+import { describeOwner, formatDate, plural } from '@/lib/format';
 
-function OwnerList({ owners }: { owners: Owner[] }) {
-  return (
-    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-      {owners.map((owner) => (
-        <li key={owner.id}>
-          <Link
-            to={`/owners/${owner.id}`}
-            className="grid gap-1 p-4 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:grid-cols-[2fr_1fr_9rem] md:items-center md:gap-6"
-          >
-            <span className="font-medium">{owner.name}</span>
-            <span className="text-sm text-muted-foreground">{describeOwner(owner)}</span>
-            <span className="text-sm text-muted-foreground">
-              {plural(owner.propertyCount, 'property', 'properties')}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const columns: Column<Owner>[] = [
+  {
+    key: 'name',
+    header: 'Name',
+    phone: 'title',
+    sort: ({ name }) => name,
+    cell: ({ name }) => name,
+  },
+  {
+    key: 'type',
+    header: 'Type',
+    phone: 'meta',
+    width: 'md:w-44',
+    sort: describeOwner,
+    cell: describeOwner,
+  },
+  {
+    key: 'filing',
+    header: 'Next annual filing',
+    phone: 'hidden',
+    needs: 'medium',
+    width: 'md:w-40',
+    sort: ({ nextFilingDate }) => nextFilingDate,
+    cell: ({ type, nextFilingDate }) =>
+      nextFilingDate ? (
+        formatDate(nextFilingDate)
+      ) : (
+        <span className="text-muted-foreground">{type === 'llc' ? 'Not added' : 'Not needed'}</span>
+      ),
+  },
+  {
+    key: 'properties',
+    header: 'Properties',
+    phone: 'side',
+    align: 'right',
+    width: 'md:w-28',
+    sort: ({ propertyCount }) => propertyCount,
+    cell: ({ propertyCount }) => (
+      <>
+        <span className="md:hidden">{plural(propertyCount, 'property', 'properties')}</span>
+        <span className="max-md:hidden">{propertyCount}</span>
+      </>
+    ),
+  },
+];
+
+const OwnerList = ({ label, owners }: { label: string; owners: Owner[] }) => (
+  <DataTable
+    label={label}
+    columns={columns}
+    rows={owners}
+    rowKey={({ id }) => id}
+    rowLink={({ id }) => `/owners/${id}`}
+  />
+);
 
 export function OwnersPage() {
   const navigate = useNavigate();
@@ -40,6 +77,7 @@ export function OwnersPage() {
     <>
       <PageHeader
         title="Owners"
+        subtitle="The LLCs and people whose properties you manage"
         action={
           <CanEdit>
             <FormDialog title="Add owner" trigger={<Button>Add owner</Button>}>
@@ -49,15 +87,17 @@ export function OwnersPage() {
         }
       />
       <QueryStatus query={query} loading="Loading owners…" />
-      {active?.length === 0 && (
-        <p className="text-muted-foreground">
-          No owners yet. Add the LLC or person that owns your first property.
-        </p>
-      )}
-      {active && active.length > 0 && <OwnerList owners={active} />}
-      <ArchivedList count={archived.length}>
-        <OwnerList owners={archived} />
-      </ArchivedList>
+      <div className="grid gap-4">
+        {active?.length === 0 && (
+          <EmptyState title="No owners yet">
+            Add the LLC or person that owns your first property.
+          </EmptyState>
+        )}
+        {active && active.length > 0 && <OwnerList label="Owners" owners={active} />}
+        <ArchivedList count={archived.length}>
+          <OwnerList label="Archived owners" owners={archived} />
+        </ArchivedList>
+      </div>
     </>
   );
 }
