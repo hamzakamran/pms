@@ -1,6 +1,6 @@
 import { type Tenant, tenantInputSchema } from '@pms/shared';
 import { FormBody } from '@/components/form-dialog';
-import { TextAreaField, TextField } from '@/components/form-fields';
+import { PhoneField, TextAreaField, TextField } from '@/components/form-fields';
 import { useApiForm } from '@/lib/use-api-form';
 import { useSaveTenant } from './use-tenants';
 
@@ -17,7 +17,7 @@ export function TenantForm({ tenant, onSaved }: Props) {
   return (
     <FormBody form={form} onSubmit={onSubmit} submitLabel={tenant ? 'Save changes' : 'Add tenant'}>
       <TextField form={form} name="name" label="Name" />
-      <TextField form={form} name="phone" label="Phone" type="tel" />
+      <PhoneField form={form} name="phone" label="Phone" />
       <TextField form={form} name="email" label="Email" type="email" />
       <TextAreaField form={form} name="notes" label="Notes" />
     </FormBody>

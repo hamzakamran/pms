@@ -38,8 +38,6 @@ function OwnerDetails({ owner }: { owner: Owner }) {
         ...(owner.type === 'llc' ? llcItems : []),
         { label: 'Email', value: contactLink('mailto', owner.email) },
         { label: 'Phone', value: contactLink('tel', owner.phone) },
-        { label: 'Mailing address', value: owner.mailingAddress },
-        { label: 'Notes', value: owner.notes },
       ]}
     />
   );

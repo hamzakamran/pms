@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { stateSchema } from './states';
 
 export const idSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 
@@ -15,17 +16,21 @@ export const emailSchema = z
   .trim()
   .toLowerCase()
   .pipe(z.email('Enter a valid email'));
-export const phoneSchema = z.string().trim().max(40);
+
+/** Drops punctuation and the US country code. */
+export const toPhoneDigits = (text: string) => text.replace(/\D/g, '').replace(/^1/, '');
+
+/** US phone numbers, stored as ten digits however they were typed. */
+export const phoneSchema = z
+  .string()
+  .transform(toPhoneDigits)
+  .pipe(z.string().regex(/^[2-9]\d{9}$/, 'Enter a 10-digit phone number'));
 
 export const addressSchema = z.object({
   line1: nameSchema,
   line2: z.string().trim().max(200).optional(),
   city: nameSchema,
-  state: z
-    .string('Use the two-letter state code')
-    .trim()
-    .length(2, 'Use the two-letter state code')
-    .toUpperCase(),
+  state: stateSchema,
   zip: z
     .string('Enter a valid ZIP code')
     .trim()

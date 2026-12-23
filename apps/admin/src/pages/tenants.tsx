@@ -15,7 +15,7 @@ import { TenantForm } from '@/features/tenants/tenant-form';
 import { useTenants } from '@/features/tenants/use-tenants';
 import { PageHeader } from '@/layout/page-header';
 import { contactLink } from '@/lib/contact-link';
-import { formatAmount, formatHome, formatMoney } from '@/lib/format';
+import { formatAmount, formatHome, formatMoney, formatPhone } from '@/lib/format';
 import { matchesSearch } from '@/lib/search';
 
 /** The home a tenant is in, or moving to. Leases are newest first, so the last open one is current. */
@@ -78,7 +78,7 @@ const columns: Column<Row>[] = [
     interactive: true,
     cell: ({ tenant: { phone, email } }) => (
       <>
-        {phone && <a href={`tel:${phone}`}>{phone}</a>}
+        {phone && <a href={`tel:${phone}`}>{formatPhone(phone)}</a>}
         {email &&
           (phone ? (
             <CellNote className="truncate">{contactLink('mailto', email)}</CellNote>
@@ -128,7 +128,13 @@ export function TenantsPage() {
   const active = rows?.filter(({ tenant }) => !tenant.archivedAt);
   const archived = rows?.filter(({ tenant }) => tenant.archivedAt) ?? [];
   const found = active?.filter(({ tenant, home }) =>
-    matchesSearch(search, [tenant.name, tenant.phone, tenant.email, home && formatHome(home)]),
+    matchesSearch(search, [
+      tenant.name,
+      tenant.phone,
+      tenant.phone && formatPhone(tenant.phone),
+      tenant.email,
+      home && formatHome(home),
+    ]),
   );
 
   return (

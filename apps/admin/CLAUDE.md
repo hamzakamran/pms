@@ -13,7 +13,7 @@ React, Vite, Tailwind 4, shadcn/ui, TanStack Query, React Router, React Hook For
 ## Conventions
 
 - Call the API through `src/lib/api.ts`, inside TanStack Query hooks in `features/`.
-- Forms use `useApiForm` with a shared schema, inside `FormDialog` and `FormBody`, with inputs from `components/form-fields.tsx`. Use `MoneyField` for `...Cents` fields.
+- Forms use `useApiForm` with a shared schema, inside `FormDialog` and `FormBody`, with inputs from `components/form-fields.tsx`. Use `MoneyField` for `...Cents` fields and `PhoneField` for phone numbers, which are stored as ten digits and shown with `formatPhone`.
 - Every form passes `saved`, the message shown once it succeeds. Confirm anything else that changes data with `showToast`.
 - Every screen that loads data shows `QueryStatus` for loading and errors, plus an `EmptyState` that says what to do next.
 - Lists are a `DataTable`. Each column says where it goes in the stacked phone rows (`phone`) and how much room it needs on desktop (`needs`).

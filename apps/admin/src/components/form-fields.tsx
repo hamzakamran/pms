@@ -1,3 +1,4 @@
+import { formatPhone, STATE_CODES, STATE_NAMES, toPhoneDigits } from '@pms/shared';
 import { type ComponentProps, useState } from 'react';
 import {
   type FieldPath,
@@ -38,6 +39,38 @@ export function TextField<T extends FieldValues>({
   return (
     <FormField label={label} hint={hint} error={error}>
       {(control) => <Input autoComplete="off" {...props} {...control} {...form.register(name)} />}
+    </FormField>
+  );
+}
+
+const typedPhoneDigits = (text: string) => toPhoneDigits(text).slice(0, 10);
+
+/** Adds the dashes as you type. The form holds only the digits. */
+export function PhoneField<T extends FieldValues>({ form, name, label, hint }: FieldProps<T>) {
+  const { field, fieldState } = useController({ control: form.control, name });
+  return (
+    <FormField label={label} hint={hint} error={fieldState.error?.message}>
+      {(control) => (
+        <Input
+          {...control}
+          ref={field.ref}
+          name={field.name}
+          type="tel"
+          autoComplete="off"
+          placeholder="512-555-0101"
+          value={formatPhone(field.value ?? '')}
+          onBlur={field.onBlur}
+          onChange={({ target }) => {
+            const digits = typedPhoneDigits(target.value);
+            const beforeCaret = target.value.slice(0, target.selectionStart ?? undefined);
+            const caret = formatPhone(typedPhoneDigits(beforeCaret)).length;
+            // Formatting here, before React renders, keeps the caret from jumping to the end.
+            target.value = formatPhone(digits);
+            target.setSelectionRange(caret, caret);
+            field.onChange(digits);
+          }}
+        />
+      )}
     </FormField>
   );
 }
@@ -83,6 +116,12 @@ export function SelectField<T extends FieldValues>({
       )}
     </FormField>
   );
+}
+
+const stateOptions = STATE_CODES.map((value) => ({ value, label: STATE_NAMES[value] }));
+
+export function StateField<T extends FieldValues>(props: FieldProps<T>) {
+  return <SelectField {...props} options={stateOptions} placeholder="Choose a state" />;
 }
 
 type ParsedNumberFieldProps<T extends FieldValues> = FieldProps<T> & {

@@ -14,6 +14,7 @@ import {
   MoneyField,
   NumberField,
   SelectField,
+  StateField,
   TextAreaField,
   TextField,
 } from '@/components/form-fields';
@@ -26,6 +27,7 @@ type PropertyFormValues = z.input<typeof propertyInputSchema>;
 
 function PropertyFields({ form }: { form: UseFormReturn<PropertyFormValues> }) {
   const { data: owners = [] } = useOwners();
+  const type = useWatch({ control: form.control, name: 'type' });
   const currentOwnerId = form.formState.defaultValues?.ownerId;
   return (
     <>
@@ -42,17 +44,12 @@ function PropertyFields({ form }: { form: UseFormReturn<PropertyFormValues> }) {
       <TextField form={form} name="address.line2" label="Apartment, suite or building" />
       <TextField form={form} name="address.city" label="City" />
       <div className="grid grid-cols-2 items-start gap-4">
-        <TextField
-          form={form}
-          name="address.state"
-          label="State"
-          placeholder="TX"
-          maxLength={2}
-          autoCapitalize="characters"
-        />
+        <StateField form={form} name="address.state" label="State" />
         <TextField form={form} name="address.zip" label="ZIP code" inputMode="numeric" />
       </div>
-      <TextField form={form} name="nickname" label="Nickname" />
+      {type === 'multi_unit' && (
+        <TextField form={form} name="nickname" label="Nickname" maxLength={100} />
+      )}
       <div className="grid grid-cols-2 items-start gap-4">
         <TextField form={form} name="purchaseDate" label="Purchase date" type="date" />
         <MoneyField form={form} name="purchasePriceCents" label="Purchase price" />

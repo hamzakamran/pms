@@ -8,7 +8,7 @@ import {
 } from '@pms/shared';
 import { useWatch } from 'react-hook-form';
 import { FormBody } from '@/components/form-dialog';
-import { SelectField, TextAreaField, TextField } from '@/components/form-fields';
+import { PhoneField, SelectField, StateField, TextField } from '@/components/form-fields';
 import { useApiForm } from '@/lib/use-api-form';
 import { useSaveOwner } from './use-owners';
 
@@ -45,23 +45,14 @@ export function OwnerForm({ owner, onSaved }: Props) {
       {type === 'llc' && (
         <>
           <TextField form={form} name="ein" label="EIN" placeholder="12-3456789" />
-          <TextField
-            form={form}
-            name="formationState"
-            label="State formed in"
-            placeholder="TX"
-            maxLength={2}
-            autoCapitalize="characters"
-          />
+          <StateField form={form} name="formationState" label="State formed in" />
           <TextField form={form} name="formationDate" label="Date formed" type="date" />
           <TextField form={form} name="registeredAgent" label="Registered agent" />
           <TextField form={form} name="nextFilingDate" label="Next annual filing due" type="date" />
         </>
       )}
       <TextField form={form} name="email" label="Email" type="email" />
-      <TextField form={form} name="phone" label="Phone" type="tel" />
-      <TextAreaField form={form} name="mailingAddress" label="Mailing address" />
-      <TextAreaField form={form} name="notes" label="Notes" />
+      <PhoneField form={form} name="phone" label="Phone" />
     </FormBody>
   );
 }

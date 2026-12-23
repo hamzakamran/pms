@@ -94,7 +94,6 @@ export function buildData(today: string) {
       relationship: 'family',
       email: 'office@bluestem.example.com',
       phone: '(512) 555-0101',
-      mailingAddress: 'PO Box 1180, Austin, TX 78767',
       ein: '00-1184201',
       formationState: 'TX',
       formationDate: '2014-03-18',
@@ -121,9 +120,6 @@ export function buildData(today: string) {
       relationship: 'client',
       email: 'accounts@junipercourt.example.com',
       phone: '(210) 555-0103',
-      mailingAddress: '400 Sample Plaza, Suite 210, San Antonio, TX 78205',
-      notes:
-        'Wants a statement by the 5th of each month. Approve any repair over $1,000 with them first.',
       ein: '00-3310457',
       formationState: 'DE',
       formationDate: '2020-01-27',
@@ -148,8 +144,6 @@ export function buildData(today: string) {
       relationship: 'client',
       email: 'rosa.delgado@example.com',
       phone: '(512) 555-0105',
-      mailingAddress: '88 Placeholder Path, Round Rock, TX 78664',
-      notes: 'Prefers a call over email.',
     },
     {
       key: 'whitfield',
@@ -158,7 +152,6 @@ export function buildData(today: string) {
       relationship: 'client',
       email: 'graham.whitfield@example.com',
       phone: '(737) 555-0106',
-      notes: 'Lives overseas. Replies overnight.',
     },
     {
       key: 'aunt-samira',
@@ -174,7 +167,6 @@ export function buildData(today: string) {
       relationship: 'client',
       email: 'leonard.pike@example.com',
       phone: '(254) 555-0108',
-      notes: 'Sold his only property and closed the account.',
       archived: true,
     },
   ];
@@ -231,7 +223,6 @@ export function buildData(today: string) {
       key: 'foxglove',
       owner: 'limestone',
       type: 'single_family',
-      nickname: 'Foxglove house',
       address: { line1: '940 Foxglove Ct', city: 'Pflugerville', state: 'TX', zip: '78660' },
       yearBuilt: 2015,
       purchaseDate: '2021-02-12',
@@ -294,7 +285,6 @@ export function buildData(today: string) {
       key: 'heron',
       owner: 'delgado',
       type: 'single_family',
-      nickname: "Rosa's old house",
       address: { line1: '1733 Blue Heron Way', city: 'Round Rock', state: 'TX', zip: '78664' },
       yearBuilt: 1989,
       units: home({ bedrooms: 3, bathrooms: 2, squareFeet: 1475 }),

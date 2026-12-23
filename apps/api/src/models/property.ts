@@ -30,6 +30,11 @@ const propertySchema = new Schema<PropertyRecord>(
   { timestamps: true },
 );
 
+/** Only multi-unit properties have a nickname. */
+propertySchema.pre('save', function () {
+  if (this.type === 'single_family') this.nickname = undefined;
+});
+
 export const PropertyModel = model('Property', propertySchema);
 
 export const toProperty = (
@@ -40,7 +45,7 @@ export const toProperty = (
   ownerId: doc.ownerId.toString(),
   ownerName,
   type: doc.type,
-  nickname: doc.nickname,
+  nickname: doc.type === 'multi_unit' ? doc.nickname : undefined,
   address: {
     line1: doc.address.line1,
     line2: doc.address.line2,

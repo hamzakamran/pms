@@ -1,12 +1,6 @@
 import { z } from 'zod';
-import {
-  dateSchema,
-  emailSchema,
-  nameSchema,
-  notesSchema,
-  phoneSchema,
-  type StoredRecord,
-} from './common';
+import { dateSchema, emailSchema, nameSchema, phoneSchema, type StoredRecord } from './common';
+import { stateSchema } from './states';
 
 export const OWNER_TYPES = ['llc', 'person'] as const;
 export const OWNER_TYPE_LABELS: Record<(typeof OWNER_TYPES)[number], string> = {
@@ -26,8 +20,6 @@ const personSchema = z.object({
   relationship: z.enum(OWNER_RELATIONSHIPS),
   email: emailSchema.optional(),
   phone: phoneSchema.optional(),
-  mailingAddress: z.string().trim().max(500).optional(),
-  notes: notesSchema.optional(),
 });
 
 export const llcSchema = personSchema.extend({
@@ -37,12 +29,7 @@ export const llcSchema = personSchema.extend({
     .trim()
     .regex(/^\d{2}-\d{7}$/, 'Use the format 12-3456789')
     .optional(),
-  formationState: z
-    .string()
-    .trim()
-    .length(2, 'Use the two-letter state code')
-    .toUpperCase()
-    .optional(),
+  formationState: stateSchema.optional(),
   formationDate: dateSchema.optional(),
   registeredAgent: nameSchema.optional(),
   nextFilingDate: dateSchema.optional(),

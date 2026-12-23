@@ -2,13 +2,14 @@ import {
   type Address,
   formatDate,
   formatHome,
+  formatPhone,
   formatStreet,
   type Lease,
   type Owner,
   OWNER_TYPE_LABELS,
 } from '@pms/shared';
 
-export { formatDate, formatHome, formatStreet };
+export { formatDate, formatHome, formatPhone, formatStreet };
 
 const wholeDollars = new Intl.NumberFormat('en-US', {
   style: 'currency',

@@ -267,7 +267,9 @@ function PropertyDetails({ property }: { property: PropertyDetail }) {
             ),
           },
           { label: 'Type', value: PROPERTY_TYPE_LABELS[property.type] },
-          { label: 'Nickname', value: property.nickname },
+          ...(property.type === 'multi_unit'
+            ? [{ label: 'Nickname', value: property.nickname }]
+            : []),
           { label: 'Purchase date', value: purchaseDate && formatDate(purchaseDate) },
           {
             label: 'Purchase price',
