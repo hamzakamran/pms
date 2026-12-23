@@ -97,6 +97,8 @@ export type LedgerLine = {
   description?: string;
   /** Set on charges. */
   status?: RentStatus;
+  /** Set on charges: how much of it money received has covered. */
+  paidCents?: number;
   entry?: LedgerEntry;
 };
 
@@ -193,6 +195,7 @@ export function buildAccount(
     if (!isCharge(line)) continue;
     const covered = Math.min(line.amountCents, Math.max(0, received));
     received -= covered;
+    line.paidCents = covered;
     const unpaid = line.amountCents - covered;
     if (unpaid === 0) {
       line.status = 'paid';
@@ -227,3 +230,14 @@ export type RentRow = Pick<Account, 'balanceCents' | 'lateCents' | 'status' | 'n
   lease: Lease;
 };
 export type RentOverview = { receivedThisMonthCents: number; rows: RentRow[] };
+
+/** The rent that came due at one property in one month, split by where it stands today. */
+export type RentCollectionRow = {
+  /** The first day of the month. */
+  month: string;
+  propertyId: string;
+  paidCents: number;
+  /** Unpaid, but still within the grace period. */
+  dueCents: number;
+  lateCents: number;
+};

@@ -6,6 +6,7 @@ import type {
   LedgerEntry,
   LedgerEntryInput,
   MoveOutInput,
+  RentCollectionRow,
   RentOverview,
 } from '@pms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -27,6 +28,14 @@ export const useLease = (id: string) =>
 
 export const useRent = () =>
   useQuery({ queryKey: rentKey, queryFn: () => api.get<RentOverview>('/rent') });
+
+/** Under `rentKey`, so payments and lease changes refresh it. Time alone makes rent late, so it reloads on each visit. */
+export const useRentCollection = () =>
+  useQuery({
+    queryKey: [...rentKey, 'collection'],
+    queryFn: () => api.get<RentCollectionRow[]>('/rent/collection'),
+    staleTime: 0,
+  });
 
 function useLeaseMutation<Input, Output>(mutationFn: (input: Input) => Promise<Output>) {
   const queryClient = useQueryClient();

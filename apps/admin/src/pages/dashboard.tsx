@@ -9,6 +9,7 @@ import { DeadlineList } from '@/features/dashboard/deadline-list';
 import { useDashboard } from '@/features/dashboard/use-dashboard';
 import { VacancyList } from '@/features/dashboard/vacancy-list';
 import { Elevation } from '@/features/properties/elevation';
+import { RentCollection } from '@/features/rent/rent-collection';
 import { RentTable } from '@/features/rent/rent-table';
 import { WorkOrderList } from '@/features/work-orders/work-order-list';
 import { PageHeader } from '@/layout/page-header';
@@ -75,6 +76,7 @@ function Overview({ dashboard }: { dashboard: Dashboard }) {
           </>
         }
       >
+        <RentCollection />
         <Section title="Late rent">
           {lateRent.length === 0 ? (
             <EmptyState title="No one is late" />
