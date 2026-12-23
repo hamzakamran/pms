@@ -9,7 +9,13 @@ import { AppLayout } from './layout/app-layout';
 import { queryClient } from './lib/query-client';
 import { MorePage } from './pages/more';
 import { NotBuiltYetPage } from './pages/not-built-yet';
+import { OwnerPage } from './pages/owner';
+import { OwnersPage } from './pages/owners';
 import { PeoplePage } from './pages/people';
+import { PropertiesPage } from './pages/properties';
+import { PropertyPage } from './pages/property';
+import { PropertyDocuments } from './pages/property-documents';
+import { PropertyOverview } from './pages/property-overview';
 import { SettingsPage } from './pages/settings';
 import { SignInPage } from './pages/sign-in';
 
@@ -22,11 +28,20 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <NotBuiltYetPage title="Dashboard" /> },
-          { path: '/properties', element: <NotBuiltYetPage title="Properties" /> },
+          { path: '/properties', element: <PropertiesPage /> },
+          {
+            path: '/properties/:propertyId',
+            element: <PropertyPage />,
+            children: [
+              { index: true, element: <PropertyOverview /> },
+              { path: 'documents', element: <PropertyDocuments /> },
+            ],
+          },
           { path: '/rent', element: <NotBuiltYetPage title="Rent" /> },
           { path: '/work-orders', element: <NotBuiltYetPage title="Work orders" /> },
           { path: '/tenants', element: <NotBuiltYetPage title="Tenants" /> },
-          { path: '/owners', element: <NotBuiltYetPage title="Owners" /> },
+          { path: '/owners', element: <OwnersPage /> },
+          { path: '/owners/:ownerId', element: <OwnerPage /> },
           { path: '/more', element: <MorePage /> },
           { path: '/settings', element: <SettingsPage /> },
           {

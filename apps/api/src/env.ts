@@ -4,6 +4,9 @@ import { z } from 'zod';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
+const blankAsMissing = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const result = z
   .object({
     NODE_ENV: z.enum(['development', 'production']).default('development'),
@@ -12,6 +15,11 @@ const result = z
     GOOGLE_CLIENT_ID: z.string().min(1, 'is required'),
     APP_ORIGIN: z.url().transform((url) => new URL(url).origin),
     FIRST_ADMIN_EMAIL: emailSchema,
+    // Optional: without these the API runs, but documents can't be uploaded or opened.
+    R2_ENDPOINT: blankAsMissing(z.url().transform((url) => new URL(url).origin)),
+    R2_BUCKET: blankAsMissing(z.string()),
+    R2_ACCESS_KEY_ID: blankAsMissing(z.string()),
+    R2_SECRET_ACCESS_KEY: blankAsMissing(z.string()),
   })
   .safeParse(process.env);
 

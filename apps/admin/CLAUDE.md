@@ -13,9 +13,11 @@ React, Vite, Tailwind 4, shadcn/ui, TanStack Query, React Router, React Hook For
 ## Conventions
 
 - Call the API through `src/lib/api.ts`, inside TanStack Query hooks in `features/`.
-- Forms use the shared Zod schema with `zodResolver`, `FormField` for labels and errors, and `applyApiError` for server errors.
-- Every screen that loads data handles loading, error and empty states.
-- Hide what a role can't use with `RequireRole` or `hasRole`. The API still enforces it.
+- Forms use `useApiForm` with a shared schema, inside `FormDialog` and `FormBody`, with inputs from `components/form-fields.tsx`. Use `MoneyField` for `...Cents` fields.
+- Every screen that loads data shows `QueryStatus` for loading and errors, plus an empty state that says what to do next.
+- Archived records go in `ArchivedList`; archive and restore with `ArchiveButton`.
+- Query keys used by more than one feature live in `src/lib/query-client.ts`.
+- Hide what a role can't use with `CanEdit` or `RequireRole`. The API still enforces it.
 
 ## Design
 

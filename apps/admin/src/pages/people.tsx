@@ -1,4 +1,5 @@
 import { ROLE_LABELS, ROLES, roleSchema, type User } from '@pms/shared';
+import { QueryStatus } from '@/components/query-status';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useCurrentUser } from '@/features/auth/use-auth';
@@ -59,19 +60,12 @@ function PersonRow({ person, isSelf }: { person: User; isSelf: boolean }) {
 
 export function PeoplePage() {
   const me = useCurrentUser();
-  const { data: people, error, isPending, refetch } = useUsers();
+  const query = useUsers();
+  const people = query.data;
   return (
     <div className="max-w-3xl">
       <PageHeader title="People" action={<InviteDialog />} />
-      {isPending && <p role="status">Loading people…</p>}
-      {error && (
-        <div role="alert" className="grid justify-items-start gap-3">
-          <p>{error.message}</p>
-          <Button variant="outline" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </div>
-      )}
+      <QueryStatus query={query} loading="Loading people…" />
       {people && (
         <ul className="divide-y rounded-lg border bg-card">
           {people.map((person) => (

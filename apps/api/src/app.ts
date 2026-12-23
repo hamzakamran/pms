@@ -5,6 +5,9 @@ import { requireUser } from './middleware/auth';
 import { handleErrors, notFound } from './middleware/errors';
 import { requireSameOrigin } from './middleware/origin';
 import { authRouter } from './routes/auth';
+import { documentsRouter } from './routes/documents';
+import { ownersRouter } from './routes/owners';
+import { propertiesRouter } from './routes/properties';
 import { usersRouter } from './routes/users';
 
 export const app = express();
@@ -23,6 +26,9 @@ app.use('/api/auth', authRouter);
 // Everything below needs a signed-in user.
 app.use('/api', requireUser);
 app.use('/api/users', usersRouter);
+app.use('/api/owners', ownersRouter);
+app.use('/api/properties', propertiesRouter);
+app.use('/api/documents', documentsRouter);
 
 app.use(notFound);
 app.use(handleErrors);

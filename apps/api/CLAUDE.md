@@ -17,6 +17,20 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 - Protect writes with `requireRole('manager')`. The signed-in user is `res.locals.user`.
 - Write error messages for the person using the portal.
 
+## Records
+
+- Updates are `PUT` with the full record: `replaceFields` clears any field left out.
+- Archive and restore are `POST /:id/archive` and `/:id/restore`. Lists return archived records too, with `archivedAt` set; the portal separates them.
+- Leases attach to units, so every property has at least one. A single-family home has exactly one, labelled `SINGLE_FAMILY_UNIT_LABEL`.
+- Use a transaction when a change must touch several collections together (see creating a property).
+
+## Documents
+
+- Files live in a private Cloudflare R2 bucket and never pass through the API: `POST /api/documents` returns an upload link, the browser sends the file, then `/:id/complete` checks it arrived. Heroku wipes its own disk, so never save files there.
+- Records without `uploadedAt` are unfinished uploads. Never show them.
+- `GET /:id/file` checks access, then redirects to a link that lasts 5 minutes.
+- The R2 settings are optional; without them only document uploads and opening fail. The bucket needs a CORS rule allowing `PUT` with `content-type` from the portal's address.
+
 ## Sign-in
 
 - The portal sends a Google ID token to `POST /api/auth/google`. Only invited emails get in; after the first sign-in the Google account id is what's matched.
@@ -27,7 +41,5 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 
 ## Planned
 
-- Files go in a private Cloudflare R2 bucket, opened through short-lived links after an access check. Don't save uploads to disk: Heroku wipes it.
-- Heroku Scheduler runs a daily job for rent charges and 90/60/30-day expiry reminders, sent through Gmail. Runs can be skipped or repeated, so the job must catch up and must not send twice.
+- Heroku Scheduler runs a daily job for rent charges and 90/60/30-day expiry reminders, sent through Gmail. Runs can be skipped or repeated, so the job must catch up and must not send twice. It should also delete unfinished uploads older than a day.
 - Rent balances and paid/partial/late status are calculated from charges and payments, never stored.
-- Leases attach to units. A single-family home gets one unit automatically.

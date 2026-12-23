@@ -1,0 +1,137 @@
+import { type ComponentProps, useState } from 'react';
+import {
+  type FieldPath,
+  type FieldValues,
+  useController,
+  type UseFormReturn,
+} from 'react-hook-form';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import { FormField } from './form-field';
+
+type FieldProps<T extends FieldValues> = {
+  form: UseFormReturn<T>;
+  name: FieldPath<T>;
+  label: string;
+};
+
+function useFieldError<T extends FieldValues>({
+  form,
+  name,
+}: Pick<FieldProps<T>, 'form' | 'name'>) {
+  return form.getFieldState(name, form.formState).error?.message;
+}
+
+type TextFieldProps<T extends FieldValues> = FieldProps<T> &
+  Omit<ComponentProps<typeof Input>, 'form' | 'name'>;
+
+export function TextField<T extends FieldValues>({
+  form,
+  name,
+  label,
+  ...props
+}: TextFieldProps<T>) {
+  const error = useFieldError({ form, name });
+  return (
+    <FormField label={label} error={error}>
+      {(control) => <Input autoComplete="off" {...props} {...control} {...form.register(name)} />}
+    </FormField>
+  );
+}
+
+export function TextAreaField<T extends FieldValues>({ form, name, label }: FieldProps<T>) {
+  const error = useFieldError({ form, name });
+  return (
+    <FormField label={label} error={error}>
+      {(control) => <Textarea {...control} {...form.register(name)} />}
+    </FormField>
+  );
+}
+
+type SelectFieldProps<T extends FieldValues> = FieldProps<T> & {
+  options: { value: string; label: string }[];
+  /** Shown first when nothing is chosen yet. */
+  placeholder?: string;
+};
+
+export function SelectField<T extends FieldValues>({
+  form,
+  name,
+  label,
+  options,
+  placeholder,
+}: SelectFieldProps<T>) {
+  const error = useFieldError({ form, name });
+  return (
+    <FormField label={label} error={error}>
+      {(control) => (
+        <NativeSelect {...control} {...form.register(name)}>
+          {placeholder && <option value="">{placeholder}</option>}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
+    </FormField>
+  );
+}
+
+type ParsedNumberFieldProps<T extends FieldValues> = FieldProps<T> & {
+  /** Returns NaN for text that isn't a number, which the schema then rejects. */
+  parse: (text: string) => number;
+  format: (value: number) => string;
+  placeholder?: string;
+};
+
+/** Keeps what was typed on screen while the form holds a number, or nothing when empty. */
+function ParsedNumberField<T extends FieldValues>({
+  form,
+  name,
+  label,
+  parse,
+  format,
+  placeholder,
+}: ParsedNumberFieldProps<T>) {
+  const { field, fieldState } = useController({ control: form.control, name });
+  const [text, setText] = useState(() =>
+    typeof field.value === 'number' ? format(field.value) : '',
+  );
+  return (
+    <FormField label={label} error={fieldState.error?.message}>
+      {(control) => (
+        <Input
+          {...control}
+          ref={field.ref}
+          name={field.name}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder={placeholder}
+          value={text}
+          onBlur={field.onBlur}
+          onChange={(event) => {
+            const next = event.target.value;
+            setText(next);
+            field.onChange(next.trim() === '' ? undefined : parse(next.replace(/[\s,$]/g, '')));
+          }}
+        />
+      )}
+    </FormField>
+  );
+}
+
+export function NumberField<T extends FieldValues>(props: FieldProps<T>) {
+  return <ParsedNumberField {...props} parse={Number} format={String} />;
+}
+
+const parseCents = (text: string) =>
+  /^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(text) ? Math.round(Number(text) * 100) : NaN;
+const formatCents = (cents: number) =>
+  (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 === 0 ? 0 : 2 });
+
+/** Typed in dollars, stored in whole cents. */
+export function MoneyField<T extends FieldValues>(props: FieldProps<T>) {
+  return <ParsedNumberField {...props} parse={parseCents} format={formatCents} placeholder="$0" />;
+}

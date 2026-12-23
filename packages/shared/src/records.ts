@@ -36,24 +36,3 @@ export const workOrderInputSchema = z.object({
   costCents: centsSchema.optional(),
 });
 export type WorkOrderInput = z.infer<typeof workOrderInputSchema>;
-
-export const DOCUMENT_CATEGORIES = [
-  'lease',
-  'insurance',
-  'receipt',
-  'deed_closing',
-  'tax',
-  'inspection',
-  'photo',
-  'other',
-] as const;
-
-export const documentInputSchema = z.object({
-  propertyId: idSchema,
-  category: z.enum(DOCUMENT_CATEGORIES),
-  name: nameSchema,
-  leaseId: idSchema.optional(),
-  workOrderId: idSchema.optional(),
-  insurancePolicyId: idSchema.optional(),
-});
-export type DocumentInput = z.infer<typeof documentInputSchema>;

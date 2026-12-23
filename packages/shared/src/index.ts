@@ -4,3 +4,4 @@ export * from './owner';
 export * from './property';
 export * from './lease';
 export * from './records';
+export * from './document';
