@@ -6,7 +6,7 @@ export const idSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 export const centsSchema = z.number('Enter an amount').int().nonnegative();
 
 /** Calendar dates (lease start, due dates) are YYYY-MM-DD strings, so time zones can't shift them. */
-export const dateSchema = z.iso.date();
+export const dateSchema = z.iso.date('Enter a date');
 
 export const nameSchema = z.string('Required').trim().min(1, 'Required').max(200);
 export const notesSchema = z.string().trim().max(5000);

@@ -24,6 +24,15 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 - Leases attach to units, so every property has at least one. A single-family home has exactly one, labelled `SINGLE_FAMILY_UNIT_LABEL`.
 - Use a transaction when a change must touch several collections together (see creating a property).
 
+## Leases and rent
+
+- A lease and its renewals share a `tenancyId` (the first lease's id) and one ledger, so a balance carries over when a lease is renewed.
+- Rent charges are calculated from the lease terms, never stored, and so are balances and paid/partial/late status. Only payments and one-off charges or credits are saved, as ledger entries.
+- `src/lib/leases.ts` works out each lease's status and last day from the other leases on its unit. Load leases through it, not from the model.
+- Change leases only inside `changeLeases`: it makes simultaneous changes wait and rejects overlapping leases.
+- Rent keeps adding up after the end date until the lease is renewed, the move-out is recorded, or another lease starts on the unit.
+- Use `today()` from `src/lib/today.ts` for the current date. The server runs in UTC; `TIME_ZONE` says where the business is.
+
 ## Documents
 
 - Files live in a private Cloudflare R2 bucket and never pass through the API: `POST /api/documents` returns an upload link, the browser sends the file, then `/:id/complete` checks it arrived. Heroku wipes its own disk, so never save files there.
@@ -41,5 +50,4 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 
 ## Planned
 
-- Heroku Scheduler runs a daily job for rent charges and 90/60/30-day expiry reminders, sent through Gmail. Runs can be skipped or repeated, so the job must catch up and must not send twice. It should also delete unfinished uploads older than a day.
-- Rent balances and paid/partial/late status are calculated from charges and payments, never stored.
+- Heroku Scheduler runs a daily job for 90/60/30-day expiry reminders, sent through Gmail. Runs can be skipped or repeated, so the job must catch up and must not send twice. It should also delete unfinished uploads older than a day.

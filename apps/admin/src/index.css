@@ -13,6 +13,7 @@
   --primary: #1e5b4b;
   --primary-soft: #e0ece7;
   --destructive: #ad3427;
+  --destructive-soft: #f9e5e2;
   --warning: #7a5200;
   --warning-soft: #f8ecd2;
   --radius: 0.5rem;
@@ -37,6 +38,7 @@
   --color-primary-foreground: #ffffff;
   --color-primary-soft: var(--primary-soft);
   --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --radius-sm: calc(var(--radius) - 2px);

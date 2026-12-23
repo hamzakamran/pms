@@ -8,6 +8,7 @@ import {
 import { type Request, Router } from 'express';
 import mongoose, { type Types } from 'mongoose';
 import { HttpError } from '../lib/http-error';
+import { requireNoOpenLease } from '../lib/leases';
 import { idParam, orNotFound, replaceFields } from '../lib/records';
 import { requireRole } from '../middleware/auth';
 import { DocumentModel, toDocument } from '../models/document';
@@ -113,6 +114,10 @@ propertiesRouter.put('/:id', canEdit, async (req, res) => {
 
 propertiesRouter.post('/:id/archive', canEdit, async (req, res) => {
   const property = await findProperty(req);
+  await requireNoOpenLease(
+    (lease) => lease.propertyId === property.id,
+    'This property has a current or upcoming lease. Record the move-out first.',
+  );
   property.archivedAt ??= new Date();
   await property.save();
   res.json(await loadDetail(property._id));
@@ -156,6 +161,10 @@ propertiesRouter.post('/:id/units/:unitId/archive', canEdit, async (req, res) =>
   if (!unit.archivedAt && (await countUnits(unit.propertyId)) <= 1) {
     throw new HttpError(409, 'A property needs at least one unit');
   }
+  await requireNoOpenLease(
+    (lease) => lease.unitId === unit.id,
+    'This unit has a current or upcoming lease. Record the move-out first.',
+  );
   unit.archivedAt ??= new Date();
   await unit.save();
   res.json(toUnit(unit));

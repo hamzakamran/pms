@@ -4,6 +4,9 @@ import { ApiError } from './api';
 export const meKey = ['me'];
 export const ownersKey = ['owners'];
 export const propertiesKey = ['properties'];
+export const tenantsKey = ['tenants'];
+export const leasesKey = ['leases'];
+export const rentKey = ['rent'];
 
 // A 401 anywhere means the session ended, which sends the person back to sign-in.
 function handleError(error: Error) {

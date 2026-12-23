@@ -6,6 +6,7 @@ import { Details, Section } from '@/components/details';
 import { FormDialog } from '@/components/form-dialog';
 import { Button } from '@/components/ui/button';
 import { CanEdit } from '@/features/auth/can-edit';
+import { UnitOccupancy } from '@/features/leases/unit-occupancy';
 import { UnitForm } from '@/features/properties/unit-form';
 import { propertyRefreshKeys } from '@/features/properties/use-properties';
 import { formatDate, formatMoney, plural } from '@/lib/format';
@@ -31,6 +32,7 @@ function UnitRow({ property, unit }: { property: PropertyDetail; unit: Unit }) {
       <div className="min-w-0">
         <p className="font-medium">{unit.label}</p>
         <p className="text-sm text-muted-foreground">{describeSize(unit) ?? 'No size added'}</p>
+        {!unit.archivedAt && <UnitOccupancy unitId={unit.id} />}
       </div>
       <CanEdit>
         {unit.archivedAt ? (
@@ -87,37 +89,44 @@ function Units({ property }: { property: PropertyDetail }) {
   );
 }
 
-function HomeSize({ property }: { property: PropertyDetail }) {
+function SingleHome({ property }: { property: PropertyDetail }) {
   const unit = property.units.find((candidate) => !candidate.archivedAt);
   if (!unit) return null;
   return (
-    <Section
-      title="Home"
-      action={
-        <CanEdit>
-          <FormDialog
-            title="Edit home size"
-            trigger={
-              <Button variant="outline" aria-label="Edit home size">
-                Edit
-              </Button>
-            }
-          >
-            {(close) => (
-              <UnitForm propertyId={property.id} unit={unit} showLabel={false} onSaved={close} />
-            )}
-          </FormDialog>
-        </CanEdit>
-      }
-    >
-      <Details
-        items={[
-          { label: 'Bedrooms', value: unit.bedrooms },
-          { label: 'Bathrooms', value: unit.bathrooms },
-          { label: 'Square feet', value: unit.squareFeet?.toLocaleString('en-US') },
-        ]}
-      />
-    </Section>
+    <>
+      <Section title="Lease">
+        <div className="rounded-lg border bg-card p-4">
+          <UnitOccupancy unitId={unit.id} />
+        </div>
+      </Section>
+      <Section
+        title="Home"
+        action={
+          <CanEdit>
+            <FormDialog
+              title="Edit home size"
+              trigger={
+                <Button variant="outline" aria-label="Edit home size">
+                  Edit
+                </Button>
+              }
+            >
+              {(close) => (
+                <UnitForm propertyId={property.id} unit={unit} showLabel={false} onSaved={close} />
+              )}
+            </FormDialog>
+          </CanEdit>
+        }
+      >
+        <Details
+          items={[
+            { label: 'Bedrooms', value: unit.bedrooms },
+            { label: 'Bathrooms', value: unit.bathrooms },
+            { label: 'Square feet', value: unit.squareFeet?.toLocaleString('en-US') },
+          ]}
+        />
+      </Section>
+    </>
   );
 }
 
@@ -148,7 +157,7 @@ export function PropertyOverview() {
         ]}
       />
       {property.type === 'single_family' ? (
-        <HomeSize property={property} />
+        <SingleHome property={property} />
       ) : (
         <Units property={property} />
       )}

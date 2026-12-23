@@ -12,17 +12,11 @@ import { NewPropertyForm } from '@/features/properties/property-form';
 import { PropertyList } from '@/features/properties/property-list';
 import { useProperties } from '@/features/properties/use-properties';
 import { PageHeader } from '@/layout/page-header';
+import { contactLink } from '@/lib/contact-link';
 import { describeOwner, formatDate } from '@/lib/format';
 import { ownersKey } from '@/lib/query-client';
 
 const back = { to: '/owners', label: 'Owners' };
-
-const link = (scheme: 'mailto' | 'tel', value: string | undefined) =>
-  value && (
-    <a href={`${scheme}:${value}`} className="underline underline-offset-4">
-      {value}
-    </a>
-  );
 
 function OwnerDetails({ owner }: { owner: Owner }) {
   const llcItems = [
@@ -39,8 +33,8 @@ function OwnerDetails({ owner }: { owner: Owner }) {
     <Details
       items={[
         ...(owner.type === 'llc' ? llcItems : []),
-        { label: 'Email', value: link('mailto', owner.email) },
-        { label: 'Phone', value: link('tel', owner.phone) },
+        { label: 'Email', value: contactLink('mailto', owner.email) },
+        { label: 'Phone', value: contactLink('tel', owner.phone) },
         { label: 'Mailing address', value: owner.mailingAddress },
         { label: 'Notes', value: owner.notes },
       ]}

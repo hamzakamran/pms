@@ -15,6 +15,17 @@ const result = z
     GOOGLE_CLIENT_ID: z.string().min(1, 'is required'),
     APP_ORIGIN: z.url().transform((url) => new URL(url).origin),
     FIRST_ADMIN_EMAIL: emailSchema,
+    // Decides which day it is for rent and lease dates.
+    TIME_ZONE: z
+      .string()
+      .default('America/Chicago')
+      .refine((zone) => {
+        try {
+          return Boolean(new Intl.DateTimeFormat('en-US', { timeZone: zone }));
+        } catch {
+          return false;
+        }
+      }, 'must be a time zone name such as America/Chicago'),
     // Optional: without these the API runs, but documents can't be uploaded or opened.
     R2_ENDPOINT: blankAsMissing(z.url().transform((url) => new URL(url).origin)),
     R2_BUCKET: blankAsMissing(z.string()),

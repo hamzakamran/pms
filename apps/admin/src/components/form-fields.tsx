@@ -14,6 +14,7 @@ type FieldProps<T extends FieldValues> = {
   form: UseFormReturn<T>;
   name: FieldPath<T>;
   label: string;
+  hint?: string;
 };
 
 function useFieldError<T extends FieldValues>({
@@ -30,20 +31,21 @@ export function TextField<T extends FieldValues>({
   form,
   name,
   label,
+  hint,
   ...props
 }: TextFieldProps<T>) {
   const error = useFieldError({ form, name });
   return (
-    <FormField label={label} error={error}>
+    <FormField label={label} hint={hint} error={error}>
       {(control) => <Input autoComplete="off" {...props} {...control} {...form.register(name)} />}
     </FormField>
   );
 }
 
-export function TextAreaField<T extends FieldValues>({ form, name, label }: FieldProps<T>) {
+export function TextAreaField<T extends FieldValues>({ form, name, label, hint }: FieldProps<T>) {
   const error = useFieldError({ form, name });
   return (
-    <FormField label={label} error={error}>
+    <FormField label={label} hint={hint} error={error}>
       {(control) => <Textarea {...control} {...form.register(name)} />}
     </FormField>
   );
@@ -59,12 +61,13 @@ export function SelectField<T extends FieldValues>({
   form,
   name,
   label,
+  hint,
   options,
   placeholder,
 }: SelectFieldProps<T>) {
   const error = useFieldError({ form, name });
   return (
-    <FormField label={label} error={error}>
+    <FormField label={label} hint={hint} error={error}>
       {(control) => (
         <NativeSelect {...control} {...form.register(name)}>
           {placeholder && <option value="">{placeholder}</option>}
@@ -91,6 +94,7 @@ function ParsedNumberField<T extends FieldValues>({
   form,
   name,
   label,
+  hint,
   parse,
   format,
   placeholder,
@@ -100,7 +104,7 @@ function ParsedNumberField<T extends FieldValues>({
     typeof field.value === 'number' ? format(field.value) : '',
   );
   return (
-    <FormField label={label} error={fieldState.error?.message}>
+    <FormField label={label} hint={hint} error={fieldState.error?.message}>
       {(control) => (
         <Input
           {...control}

@@ -7,6 +7,7 @@ import { RequireRole, RequireUser } from './features/auth/guards';
 import './index.css';
 import { AppLayout } from './layout/app-layout';
 import { queryClient } from './lib/query-client';
+import { LeasePage } from './pages/lease';
 import { MorePage } from './pages/more';
 import { NotBuiltYetPage } from './pages/not-built-yet';
 import { OwnerPage } from './pages/owner';
@@ -15,9 +16,13 @@ import { PeoplePage } from './pages/people';
 import { PropertiesPage } from './pages/properties';
 import { PropertyPage } from './pages/property';
 import { PropertyDocuments } from './pages/property-documents';
+import { PropertyLeases } from './pages/property-leases';
 import { PropertyOverview } from './pages/property-overview';
+import { RentPage } from './pages/rent';
 import { SettingsPage } from './pages/settings';
 import { SignInPage } from './pages/sign-in';
+import { TenantPage } from './pages/tenant';
+import { TenantsPage } from './pages/tenants';
 
 const router = createBrowserRouter([
   { path: '/sign-in', element: <SignInPage /> },
@@ -34,12 +39,15 @@ const router = createBrowserRouter([
             element: <PropertyPage />,
             children: [
               { index: true, element: <PropertyOverview /> },
+              { path: 'leases', element: <PropertyLeases /> },
               { path: 'documents', element: <PropertyDocuments /> },
             ],
           },
-          { path: '/rent', element: <NotBuiltYetPage title="Rent" /> },
+          { path: '/leases/:leaseId', element: <LeasePage /> },
+          { path: '/rent', element: <RentPage /> },
           { path: '/work-orders', element: <NotBuiltYetPage title="Work orders" /> },
-          { path: '/tenants', element: <NotBuiltYetPage title="Tenants" /> },
+          { path: '/tenants', element: <TenantsPage /> },
+          { path: '/tenants/:tenantId', element: <TenantPage /> },
           { path: '/owners', element: <OwnersPage /> },
           { path: '/owners/:ownerId', element: <OwnerPage /> },
           { path: '/more', element: <MorePage /> },

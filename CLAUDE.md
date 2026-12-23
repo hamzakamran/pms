@@ -31,6 +31,7 @@ Ports: the API uses 4000. Frontend apps count up from 4001 (admin is 4001, the n
 - Money is whole cents, in fields ending in `Cents`.
 - Calendar dates (lease dates, due dates) are `YYYY-MM-DD` strings. Use `Date` only for moments in time.
 - Archive business records; don't delete them.
+- Rent rules live in `packages/shared/src/ledger.ts`, so the API and the forms always agree on what is owed.
 - Roles, least to most access: viewer, manager, admin. Viewers read, managers also edit, admins also manage people. Managers can see all information.
 - TypeScript stays on 6.0 until typescript-eslint supports 7.
 - Never commit `.env` files. Add new settings to `.env.example`.

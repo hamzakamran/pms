@@ -14,6 +14,7 @@ const back = { to: '/properties', label: 'Properties' };
 
 const tabs = [
   { to: '.', label: 'Overview' },
+  { to: 'leases', label: 'Leases' },
   { to: 'documents', label: 'Documents' },
 ];
 
