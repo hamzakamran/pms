@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/hanken-grotesk';
+
+:root {
+  --background: #f5f7f6;
+  --card: #ffffff;
+  --foreground: #1a2321;
+  --muted: #eaeeec;
+  --muted-foreground: #5a6663;
+  --border: #d9dfdc;
+  --input: #bcc6c2;
+  --primary: #1e5b4b;
+  --primary-soft: #e0ece7;
+  --destructive: #ad3427;
+  --warning: #7a5200;
+  --warning-soft: #f8ecd2;
+  --radius: 0.5rem;
+}
+
+/* Only these names are available as utilities, such as bg-card or text-muted-foreground. */
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+  --color-primary: var(--primary);
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: var(--primary-soft);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

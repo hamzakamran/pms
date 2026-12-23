@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+client_secret*.json
+credentials*.json
+service-account*.json
+
+# Local data that must never be published
+/uploads
+/backups
+*.dump
+*.bson
+
+# Tools and system files
+.vercel
+.claude/settings.local.json
+*.log
+.DS_Store
