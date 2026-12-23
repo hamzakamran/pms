@@ -9,6 +9,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { formatMoney } from '@/lib/format';
+import { caretAfter, formatTypedMoney, parseCents } from '@/lib/money-input';
 import { FormField } from './form-field';
 
 type FieldProps<T extends FieldValues> = {
@@ -128,6 +130,8 @@ type ParsedNumberFieldProps<T extends FieldValues> = FieldProps<T> & {
   /** Returns NaN for text that isn't a number, which the schema then rejects. */
   parse: (text: string) => number;
   format: (value: number) => string;
+  /** Tidies the text on every keystroke. */
+  formatTyped?: (text: string) => string;
   placeholder?: string;
 };
 
@@ -139,6 +143,7 @@ function ParsedNumberField<T extends FieldValues>({
   hint,
   parse,
   format,
+  formatTyped,
   placeholder,
 }: ParsedNumberFieldProps<T>) {
   const { field, fieldState } = useController({ control: form.control, name });
@@ -156,9 +161,18 @@ function ParsedNumberField<T extends FieldValues>({
           autoComplete="off"
           placeholder={placeholder}
           value={text}
-          onBlur={field.onBlur}
-          onChange={(event) => {
-            const next = event.target.value;
+          onBlur={() => {
+            if (formatTyped && Number.isFinite(field.value)) setText(format(field.value));
+            field.onBlur();
+          }}
+          onChange={({ target }) => {
+            const next = formatTyped ? formatTyped(target.value) : target.value;
+            if (next !== target.value) {
+              const caret = caretAfter(target.value, target.selectionStart, next);
+              // Formatting here, before React renders, keeps the caret from jumping to the end.
+              target.value = next;
+              target.setSelectionRange(caret, caret);
+            }
             setText(next);
             field.onChange(next.trim() === '' ? undefined : parse(next.replace(/[\s,$]/g, '')));
           }}
@@ -172,12 +186,15 @@ export function NumberField<T extends FieldValues>(props: FieldProps<T>) {
   return <ParsedNumberField {...props} parse={Number} format={String} />;
 }
 
-const parseCents = (text: string) =>
-  /^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(text) ? Math.round(Number(text) * 100) : NaN;
-const formatCents = (cents: number) =>
-  (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 === 0 ? 0 : 2 });
-
-/** Typed in dollars, stored in whole cents. */
+/** Shown as $1,234 or $1,234.50, stored in whole cents. */
 export function MoneyField<T extends FieldValues>(props: FieldProps<T>) {
-  return <ParsedNumberField {...props} parse={parseCents} format={formatCents} placeholder="$0" />;
+  return (
+    <ParsedNumberField
+      {...props}
+      parse={parseCents}
+      format={formatMoney}
+      formatTyped={formatTypedMoney}
+      placeholder="$0"
+    />
+  );
 }
