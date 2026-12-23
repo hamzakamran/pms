@@ -16,7 +16,7 @@ React, Vite, Tailwind 4, shadcn/ui, TanStack Query, React Router, React Hook For
 - Forms use `useApiForm` with a shared schema, inside `FormDialog` and `FormBody`, with inputs from `components/form-fields.tsx`. Use `MoneyField` for `...Cents` fields.
 - Every screen that loads data shows `QueryStatus` for loading and errors, plus an empty state that says what to do next.
 - Archived records go in `ArchivedList`; archive and restore with `ArchiveButton`.
-- Show statuses with `StatusBadge`, through `LeaseBadge` or `RentBadge` where they fit.
+- Show statuses with `StatusBadge`, through `LeaseBadge`, `RentBadge` or `WorkOrderBadges` where they fit. Use `Stats` for the figures at the top of a page.
 - A `FormDialog` inside another form needs its submit event stopped, as in `TenantPicker`, or both forms submit.
 - Query keys used by more than one feature live in `src/lib/query-client.ts`.
 - Hide what a role can't use with `CanEdit` or `RequireRole`. The API still enforces it.

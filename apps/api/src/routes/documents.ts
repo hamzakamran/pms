@@ -13,6 +13,7 @@ import { createOpenUrl, createUploadUrl, deleteFile, findFileSize } from '../lib
 import { requireRole } from '../middleware/auth';
 import { DocumentModel, toDocument } from '../models/document';
 import { PropertyModel } from '../models/property';
+import { WorkOrderModel } from '../models/work-order';
 
 export const documentsRouter = Router();
 const canEdit = requireRole('manager');
@@ -32,6 +33,10 @@ documentsRouter.post('/', canEdit, async (req, res) => {
   const contentType = contentTypeFor(input.fileName);
   if (!contentType) throw new HttpError(400, "This type of file isn't supported");
   orNotFound(await PropertyModel.exists({ _id: input.propertyId }), 'property');
+  if (input.workOrderId) {
+    const { workOrderId, propertyId } = input;
+    orNotFound(await WorkOrderModel.exists({ _id: workOrderId, propertyId }), 'work order');
+  }
 
   const storageKey = `properties/${input.propertyId}/${randomUUID()}`;
   const url = await createUploadUrl(storageKey, contentType);

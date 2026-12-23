@@ -1,6 +1,7 @@
 import {
   addDays,
   buildAccount,
+  formatDate,
   isOpen,
   type Lease,
   type LeaseDetail,
@@ -117,12 +118,6 @@ export async function requireNoOpenLease(matches: (lease: Lease) => boolean, mes
   }
 }
 
-const readableDate = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
-    dateStyle: 'medium',
-    timeZone: 'UTC',
-  });
-
 /** Throws if any two tenancies would have the unit at the same time. */
 async function requireNoOverlap(unitId: Id, session: ClientSession) {
   const leases = await LeaseModel.find({ unitId, archivedAt: null })
@@ -142,10 +137,10 @@ async function requireNoOverlap(unitId: Id, session: ClientSession) {
           !second.tenancyId.equals(first.tenancyId) && (!first.end || second.start <= first.end),
       );
     if (clash) {
-      const until = first.end ? `until ${readableDate(first.end)}` : 'with no end date';
+      const until = first.end ? `until ${formatDate(first.end)}` : 'with no end date';
       throw new HttpError(
         409,
-        `Two leases would overlap on this unit: one runs from ${readableDate(first.start)} ${until}, the other starts ${readableDate(clash.start)}. Change the dates, or record the earlier tenant's move-out first.`,
+        `Two leases would overlap on this unit: one runs from ${formatDate(first.start)} ${until}, the other starts ${formatDate(clash.start)}. Change the dates, or record the earlier tenant's move-out first.`,
       );
     }
   }

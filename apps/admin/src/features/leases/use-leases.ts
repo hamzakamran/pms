@@ -10,10 +10,10 @@ import type {
 } from '@pms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { leasesKey, rentKey } from '@/lib/query-client';
+import { dashboardKey, leasesKey, rentKey } from '@/lib/query-client';
 
 /** What to refresh after any change to a lease or its ledger. */
-export const leaseRefreshKeys = [leasesKey, rentKey];
+export const leaseRefreshKeys = [leasesKey, rentKey, dashboardKey];
 
 /** Every lease, newest first, including archived ones. */
 export const useLeases = () =>

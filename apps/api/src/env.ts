@@ -31,6 +31,10 @@ const result = z
     R2_BUCKET: blankAsMissing(z.string()),
     R2_ACCESS_KEY_ID: blankAsMissing(z.string()),
     R2_SECRET_ACCESS_KEY: blankAsMissing(z.string()),
+    // Optional: without these the API runs, but the daily job can't send reminders.
+    GMAIL_USER: blankAsMissing(emailSchema),
+    // Google shows app passwords in groups of four, so the spaces are often copied too.
+    GMAIL_APP_PASSWORD: blankAsMissing(z.string().transform((text) => text.replace(/\s/g, ''))),
   })
   .safeParse(process.env);
 

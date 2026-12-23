@@ -57,6 +57,8 @@ export type DocumentInput = z.infer<typeof documentInputSchema>;
 
 export const startUploadSchema = documentInputSchema.extend({
   propertyId: idSchema,
+  /** Set for receipts and photos added to a work order. */
+  workOrderId: idSchema.optional(),
   fileName: nameSchema.refine((name) => contentTypeFor(name) !== undefined, {
     message: "This type of file isn't supported",
   }),
@@ -74,6 +76,7 @@ export type UploadTarget = { documentId: string; url: string; contentType: strin
 export type PropertyDocument = DocumentInput &
   StoredRecord & {
     propertyId: string;
+    workOrderId?: string;
     fileName: string;
     sizeBytes: number;
     uploadedByName: string;

@@ -8,10 +8,10 @@ import type {
 } from '@pms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { leasesKey, ownersKey, propertiesKey, rentKey } from '@/lib/query-client';
+import { leasesKey, ownersKey, propertiesKey, rentKey, workOrdersKey } from '@/lib/query-client';
 
-/** What to refresh after any property change. Owners show a property count, leases an address. */
-export const propertyRefreshKeys = [propertiesKey, ownersKey, leasesKey, rentKey];
+/** What to refresh after any property change. Owners show a property count, leases and work orders an address. */
+export const propertyRefreshKeys = [propertiesKey, ownersKey, leasesKey, rentKey, workOrdersKey];
 
 /** Every property, including archived ones. */
 export const useProperties = () =>

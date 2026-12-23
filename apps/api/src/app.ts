@@ -5,7 +5,9 @@ import { requireUser } from './middleware/auth';
 import { handleErrors, notFound } from './middleware/errors';
 import { requireSameOrigin } from './middleware/origin';
 import { authRouter } from './routes/auth';
+import { dashboardRouter } from './routes/dashboard';
 import { documentsRouter } from './routes/documents';
+import { insuranceRouter } from './routes/insurance';
 import { leasesRouter } from './routes/leases';
 import { ledgerEntriesRouter } from './routes/ledger-entries';
 import { ownersRouter } from './routes/owners';
@@ -13,6 +15,7 @@ import { propertiesRouter } from './routes/properties';
 import { rentRouter } from './routes/rent';
 import { tenantsRouter } from './routes/tenants';
 import { usersRouter } from './routes/users';
+import { workOrdersRouter } from './routes/work-orders';
 
 export const app = express();
 
@@ -37,6 +40,9 @@ app.use('/api/tenants', tenantsRouter);
 app.use('/api/leases', leasesRouter);
 app.use('/api/ledger-entries', ledgerEntriesRouter);
 app.use('/api/rent', rentRouter);
+app.use('/api/insurance', insuranceRouter);
+app.use('/api/work-orders', workOrdersRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 app.use(notFound);
 app.use(handleErrors);

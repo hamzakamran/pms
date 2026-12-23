@@ -26,7 +26,7 @@ Ports: the API uses 4000. Frontend apps count up from 4001 (admin is 4001, the n
 ## Rules
 
 - Every app is designed for phones first. The admin portal must also work well on desktop.
-- No automated tests for now. Verify changes with `pnpm check` and by using the app at phone and desktop widths.
+- Keep testing to an absolute minimum. Run `pnpm check`, and only test core API work, with a few quick checks of the main behavior. No automated test suite.
 - Request shapes live in `packages/shared`; the API and the forms validate with the same schema.
 - Money is whole cents, in fields ending in `Cents`.
 - Calendar dates (lease dates, due dates) are `YYYY-MM-DD` strings. Use `Date` only for moments in time.

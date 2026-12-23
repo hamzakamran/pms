@@ -36,7 +36,7 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 ## Documents
 
 - Files live in a private Cloudflare R2 bucket and never pass through the API: `POST /api/documents` returns an upload link, the browser sends the file, then `/:id/complete` checks it arrived. Heroku wipes its own disk, so never save files there.
-- Records without `uploadedAt` are unfinished uploads. Never show them.
+- Records without `uploadedAt` are unfinished uploads. Never show them. The daily job deletes them after a day.
 - `GET /:id/file` checks access, then redirects to a link that lasts 5 minutes.
 - The R2 settings are optional; without them only document uploads and opening fail. The bucket needs a CORS rule allowing `PUT` with `content-type` from the portal's address.
 
@@ -48,6 +48,15 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 - Requests that change data must come from `APP_ORIGIN`.
 - `FIRST_ADMIN_EMAIL` becomes an admin at startup only if no active admin exists.
 
-## Planned
+## Insurance, work orders and the dashboard
 
-- Heroku Scheduler runs a daily job for 90/60/30-day expiry reminders, sent through Gmail. Runs can be skipped or repeated, so the job must catch up and must not send twice. It should also delete unfinished uploads older than a day.
+- A policy counts as `replaced` once a later one of the same type covers the property. Renewing adds a new policy; the old one stays as history.
+- Receipts are documents with a `workOrderId`, so they also appear in the property's documents.
+- `src/lib/deadlines.ts` lists the leases, policies and LLC filings that need attention. The dashboard and the reminder emails both use it.
+
+## Daily job
+
+- `src/daily.ts` sends reminders and removes unfinished uploads. Run it with `pnpm daily:dev`, or `pnpm daily` after a build. Heroku Scheduler will run it, and may skip or repeat a run.
+- Reminders go to active admins and managers through Gmail, once for each of the 90, 60 and 30-day periods. Each is claimed in the `reminders` collection before sending, so repeated or simultaneous runs don't send twice, and a missed day is caught up.
+- Overdue items are shown on the dashboard, not emailed.
+- `daily:dev` uses the database and Gmail account in `.env`, so it sends real email.

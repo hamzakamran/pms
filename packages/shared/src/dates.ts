@@ -9,6 +9,9 @@ export const addDays = (date: string, days: number) =>
 /** Both ends count, so a single day is 1. */
 export const countDays = (from: string, to: string) => (toTime(to) - toTime(from)) / DAY_MS + 1;
 
+/** Negative when `date` is before `today`. */
+export const daysUntil = (date: string, today: string) => countDays(today, date) - 1;
+
 /** `day` must be 28 or less, so it exists in every month. */
 export const withDay = (date: string, day: number) =>
   `${date.slice(0, 8)}${String(day).padStart(2, '0')}`;

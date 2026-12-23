@@ -24,11 +24,18 @@ function checkFile(file: File): string | null {
   return null;
 }
 
-type Props = { propertyId: string; onDone: () => void };
+type Props = {
+  propertyId: string;
+  /** Attaches the files to a work order as well. */
+  workOrderId?: string;
+  /** The category chosen at first. */
+  initialCategory?: DocumentCategory;
+  onDone: () => void;
+};
 
-export function UploadForm({ propertyId, onDone }: Props) {
+export function UploadForm({ propertyId, workOrderId, initialCategory, onDone }: Props) {
   const queryClient = useQueryClient();
-  const [category, setCategory] = useState<DocumentCategory | ''>('');
+  const [category, setCategory] = useState<DocumentCategory | ''>(initialCategory ?? '');
   const [files, setFiles] = useState<File[]>([]);
   const [failures, setFailures] = useState<Failure[]>([]);
   const [progress, setProgress] = useState<string | null>(null);
@@ -48,7 +55,7 @@ export function UploadForm({ propertyId, onDone }: Props) {
       try {
         const problem = checkFile(file);
         if (problem) throw new Error(problem);
-        await uploadFile(propertyId, category, file);
+        await uploadFile({ propertyId, workOrderId, category }, file);
       } catch (error) {
         failed.push({ file, reason: error instanceof Error ? error.message : 'Upload failed' });
       }

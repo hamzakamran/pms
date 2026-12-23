@@ -4,6 +4,7 @@ import type { Archivable } from '../lib/records';
 
 type DocumentRecord = DocumentInput & {
   propertyId: Types.ObjectId;
+  workOrderId?: Types.ObjectId;
   storageKey: string;
   fileName: string;
   contentType: string;
@@ -16,6 +17,7 @@ type DocumentRecord = DocumentInput & {
 const documentSchema = new Schema<DocumentRecord>(
   {
     propertyId: { type: Schema.Types.ObjectId, ref: 'Property', required: true, index: true },
+    workOrderId: { type: Schema.Types.ObjectId, ref: 'WorkOrder' },
     name: { type: String, required: true },
     category: { type: String, enum: DOCUMENT_CATEGORIES, required: true },
     storageKey: { type: String, required: true, unique: true },
@@ -34,6 +36,7 @@ export const DocumentModel = model('Document', documentSchema);
 export const toDocument = (doc: HydratedDocument<DocumentRecord>): PropertyDocument => ({
   id: doc._id.toString(),
   propertyId: doc.propertyId.toString(),
+  workOrderId: doc.workOrderId?.toString(),
   name: doc.name,
   category: doc.category,
   fileName: doc.fileName,

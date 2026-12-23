@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: { index: 'src/index.ts', daily: 'src/daily.ts' },
   format: 'esm',
   target: 'node24',
   clean: true,

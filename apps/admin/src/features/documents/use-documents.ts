@@ -25,23 +25,25 @@ export function useUpdateDocument({ id, propertyId }: PropertyDocument) {
 }
 
 /** Asks the API for an upload link, sends the file straight to storage, then confirms it. */
-export async function uploadFile(propertyId: string, category: DocumentCategory, file: File) {
-  const target = await api.post<UploadTarget>('/documents', {
-    propertyId,
-    category,
+export async function uploadFile(
+  target: { propertyId: string; workOrderId?: string; category: DocumentCategory },
+  file: File,
+) {
+  const upload = await api.post<UploadTarget>('/documents', {
+    ...target,
     name: file.name.replace(/\.[^.]+$/, ''),
     fileName: file.name,
     sizeBytes: file.size,
   } satisfies StartUploadInput);
 
-  const stored = await fetch(target.url, {
+  const stored = await fetch(upload.url, {
     method: 'PUT',
-    headers: { 'Content-Type': target.contentType },
+    headers: { 'Content-Type': upload.contentType },
     body: file,
   }).catch(() => null);
   if (!stored?.ok) throw new Error("The file couldn't be sent to storage. Try again.");
 
-  return api.post<PropertyDocument>(`/documents/${target.documentId}/complete`);
+  return api.post<PropertyDocument>(`/documents/${upload.documentId}/complete`);
 }
 
 export const fileUrl = (id: string, options?: { download: boolean }) =>

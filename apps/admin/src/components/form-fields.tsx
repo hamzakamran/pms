@@ -55,6 +55,8 @@ type SelectFieldProps<T extends FieldValues> = FieldProps<T> & {
   options: { value: string; label: string }[];
   /** Shown first when nothing is chosen yet. */
   placeholder?: string;
+  /** Runs after the form has the new value. */
+  onChange?: () => void;
 };
 
 export function SelectField<T extends FieldValues>({
@@ -64,12 +66,13 @@ export function SelectField<T extends FieldValues>({
   hint,
   options,
   placeholder,
+  onChange,
 }: SelectFieldProps<T>) {
   const error = useFieldError({ form, name });
   return (
     <FormField label={label} hint={hint} error={error}>
       {(control) => (
-        <NativeSelect {...control} {...form.register(name)}>
+        <NativeSelect {...control} {...form.register(name, { onChange })}>
           {placeholder && <option value="">{placeholder}</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value}>
