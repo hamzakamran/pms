@@ -60,3 +60,9 @@ Express 5, Mongoose, MongoDB Atlas. Will be hosted on Heroku.
 - Reminders go to active admins and managers through Gmail, once for each of the 90, 60 and 30-day periods. Each is claimed in the `reminders` collection before sending, so repeated or simultaneous runs don't send twice, and a missed day is caught up.
 - Overdue items are shown on the dashboard, not emailed.
 - `daily:dev` uses the database and Gmail account in `.env`, so it sends real email.
+
+## Sample data
+
+- `pnpm seed` in `apps/api` fills the database in `.env` with made-up records covering every status, and `pnpm seed --clear` removes them. It refuses production and any database not named `dev…`, `test…` or `local…`.
+- The records are in `src/seed/data.ts`, with dates relative to today, so seed again when they go stale. That resets edits to sample records and leaves everyone else's alone.
+- Sample ids start with `5eed5eed`. Sample admins and managers stay disabled so they are never emailed or counted as the first admin, and sample deadlines are marked as already reminded.

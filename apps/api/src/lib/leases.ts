@@ -119,7 +119,7 @@ export async function requireNoOpenLease(matches: (lease: Lease) => boolean, mes
 }
 
 /** Throws if any two tenancies would have the unit at the same time. */
-async function requireNoOverlap(unitId: Id, session: ClientSession) {
+export async function requireNoOverlap(unitId: Id, session: ClientSession) {
   const leases = await LeaseModel.find({ unitId, archivedAt: null })
     .sort({ startDate: 1 })
     .session(session);

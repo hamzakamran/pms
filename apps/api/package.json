@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "daily": "node dist/daily.js",
     "daily:dev": "tsx src/daily.ts",
+    "seed": "tsx src/seed/index.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
